@@ -50,6 +50,12 @@ class AuthController extends BaseController
         }
     }
 
+    /**
+     * Login.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function login(Request $request)
     {
         $request->validate([
