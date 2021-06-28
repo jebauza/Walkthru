@@ -19,13 +19,25 @@ use App\Http\Controllers\API\AuthController;
     return $request->user();
 }); */
 
-Route::prefix('auth')->name('auth.')->group(function () {
-    Route::post('/send_sms', [AuthController::class, 'sendSMS'])->name('api.sendSMS');
-    // Route::post('login', [AuthController::class, 'login']);
+
+Route::name('api.')->group(function () {
+
+    Route::prefix('auth')->name('auth.')->group(function () {
+        Route::post('/send_sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
+        Route::post('login', [AuthController::class, 'login'])->name('login');
+    });
+
+    Route::middleware('auth:sanctum')->group( function () {
+        Route::get('home', function () {
+            return 'Hello World';
+        });
+    });
+
+
 });
 
-Route::middleware('auth:sanctum')->group( function () {
-    // Route::resource('products', ProductController::class);
-});
+
+
+
 
 
