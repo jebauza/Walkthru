@@ -28,8 +28,8 @@ Route::name('api.')->group(function () {
     });
 
     Route::middleware('auth:sanctum')->group( function () {
-        Route::get('home', function () {
-            return 'Hello World';
+        Route::get('home', function (Request $request) {
+            return $request->user();
         });
     });
 
