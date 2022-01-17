@@ -20,7 +20,7 @@ class CreateUsersTable extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
-            $table->string('phone', 20);
+            $table->string('phone', 20)->nullable();
             $table->timestamps();
         });
     }
