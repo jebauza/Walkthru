@@ -10,7 +10,7 @@ return [
         [
             'id' => 2,
             'name' => 'team_manager',
-            'display_name' => 'Jphpefe de obra',
+            'display_name' => 'Jefe de obra',
         ],
     ],
 
