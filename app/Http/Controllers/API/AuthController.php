@@ -8,9 +8,10 @@ use App\Helpers\SMSHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\API\LoginRequest;
 use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\AuthSendSMSRequest;
-use Illuminate\Support\Facades\Hash;
 
 /**
  * @OA\Tag(
@@ -30,7 +31,7 @@ class AuthController extends BaseController
      *
      *      @OA\RequestBody(
      *          required=true,
-     *          description="Pass user credentials",
+     *          description="",
      *          @OA\JsonContent(
      *              required={"phone"},
      *              @OA\Property(property="phone", type="string", format="phone", example="622787319"),
@@ -95,22 +96,55 @@ class AuthController extends BaseController
     }
 
     /**
+     * @OA\Post(
+     *      path="/auth/login",
+     *      operationId="/auth/login",
+     *      tags={"Auth"},
+     *      summary="Login",
+     *      description="Login",
+     *
+     *      @OA\RequestBody(ref="#/components/requestBodies/login_request"),
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", example=true),
+     *              @OA\Property(property="message", example="Autenticación exitosa."),
+     *              @OA\Property(property="data", description="these are the fields of the request",
+     *                  @OA\Property(property="token_type", example="Bearer"),
+     *                  @OA\Property(property="expires_at", example="2022-03-02 17:10:15"),
+     *                  @OA\Property(property="access_token", example="11|qJdB9zfmvWUEnKhxNExfYogIA7CZvUx7MI9GvcHl"),
+     *              )
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
+     *
+     *      @OA\Response(response=422, description="Error: Unprocessable Entity",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", example=false),
+     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
+     *              @OA\Property(property="errors",
+     *                  @OA\Property(property="phone", example={"El campo teléfono es obligatorio."}),
+     *                  @OA\Property(property="code", example={"El campo código es obligatorio."}),
+     *              )
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     * )
+     */
+    /**
      * Login.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $request->validate([
-            'phone' => 'required|string|phone:ES,mobile',
-            'code' => 'required|string|min:6|max:6',
-        ]);
-
         $access_sms = AccessSMS::authPhone($request->phone, $request->code)->latest()->first();
 
         if (!$access_sms) {
-            return $this->sendError('The access code is not valid, please request an access code again', null, 404);
+            return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 404);
         }
 
         try {
@@ -132,15 +166,15 @@ class AuthController extends BaseController
 
                 $data = [
                     'token_type' => 'Bearer',
-                    'expires_at' => now()->addMinutes(intval(config('sanctum.expiration'))),
+                    'expires_at' => now()->addMinutes(intval(config('sanctum.expiration')))->toDateTimeString(),
                     'access_token' => $access_token
                 ];
 
                 DB::commit();
-                return $this->sendResponse('Autenticación exitosa', $data);
+                return $this->sendResponse(__('Successful authentication.'), $data);
             } else {
                 DB::rollBack();
-                return $this->sendError('Error en el servidor', null, 500);
+                return $this->sendError(__('Server failed.'), null, 500);
             }
 
         } catch (\Exception $e) {

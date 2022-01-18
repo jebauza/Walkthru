@@ -167,5 +167,7 @@ return [
         'title'                 => 'título',
         'username'              => 'usuario',
         'year'                  => 'año',
+
+        'code'                  => 'código',
     ],
 ];
