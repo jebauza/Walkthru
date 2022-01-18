@@ -20,7 +20,7 @@ class CreateAccessSMSTable extends Migration
             $table->string('device_uuid')->nullable();
             $table->string('code',6);
             $table->dateTime('expires_at');
-            $table->json('server_response')->nullable();
+            $table->text('server_response')->nullable();
             $table->boolean('used')->default(false);
 
             $table->timestamps();
