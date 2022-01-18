@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\ConstructionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,16 +25,16 @@ Route::name('api.')->group(function () {
 
     Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/send_sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
-        Route::post('login', [AuthController::class, 'login'])->name('login');
+        Route::post('/login', [AuthController::class, 'login'])->name('login');
+        Route::get('/user', function (Request $request) {
+            return $request->user();
+        })->middleware('auth:sanctum')->name('user');
     });
 
     Route::middleware('auth:sanctum')->group( function () {
-        Route::get('home', function (Request $request) {
-            return $request->user();
-        });
+
+        Route::get('/constructions', [ConstructionController::class, 'index'])->name('constructions.index');
     });
-
-
 });
 
 

@@ -91,6 +91,14 @@ return [
             'prefix_indexes' => true,
         ],
 
+        'sqlite_old_database' => [
+            'driver' => 'sqlite',
+            'url' => env('DATABASE_URL'),
+            'database' => database_path('old_database.sqlite'),
+            'prefix' => '',
+            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+        ],
+
     ],
 
     /*

@@ -12,14 +12,16 @@ class BaseController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function sendResponse($message, $result, $code = 200)
+    public function sendResponse($message = null, $result = null, $code = 200)
     {
     	$response = [
             'success' => true,
-            'message' => $message,
-            'data'    => $result,
+            'message' => $message ?? 'The request has been successful',
         ];
 
+        if (!$result == null) {
+            $response['data'] = $result;
+        }
 
         return response()->json($response, $code);
     }
