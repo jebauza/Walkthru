@@ -12,8 +12,51 @@ use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\AuthSendSMSRequest;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @OA\Tag(
+ *     name="Auth",
+ *     description="API Endpoints of Auth"
+ * )
+ */
 class AuthController extends BaseController
 {
+    /**
+     * @OA\Post(
+     *      path="/auth/send-sms",
+     *      operationId="/auth/send-sms",
+     *      tags={"Auth"},
+     *      summary="Send Sms",
+     *      description="",
+     *
+     *      @OA\RequestBody(
+     *          required=true,
+     *          description="Pass user credentials",
+     *          @OA\JsonContent(
+     *              required={"phone"},
+     *              @OA\Property(property="phone", type="string", format="phone", example="622783646"),
+     *              @OA\Property(property="device_uuid", type="string", example="d96da92a-d82e-11eb-b8bc-0242ac130003"),
+     *          ),
+     *      ),
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", example=true),
+     *              @OA\Property(property="message", example="SMS sent successfully"),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
+     *
+     *      @OA\Response(response=422, description="Error: Unprocessable Entity",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="message", example="The given data was invalid."),
+     *              @OA\Property(property="errors", description="these are the fields of the request",
+     *                  @OA\Property(property="phone", example={"El campo telefono es obligatorio."}),
+     *              )
+     *          )
+     *      ),
+     * )
+     */
     /**
      * Send verification SMS.
      *
@@ -37,7 +80,7 @@ class AuthController extends BaseController
                 $new_sms_access->server_response = json_encode($smsResp);
                 if($new_sms_access->save()){
                     DB::commit();
-                    return $this->sendResponse('SMS enviado con exito', null);
+                    return $this->sendResponse('SMS sent successfully', null);
                 }
             } else {
                 DB::rollBack();

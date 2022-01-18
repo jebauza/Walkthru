@@ -1,0 +1,295 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Bayseco",
+        "description": "This Api is private. To use it, contact us to generate your credentials.",
+        "contact": {
+            "email": "admin@admin.com"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "{schema}://bayseco.ii3.es/api",
+            "description": "development server",
+            "variables": {
+                "schema": {
+                    "enum": [
+                        "https",
+                        "http"
+                    ],
+                    "default": "https"
+                }
+            }
+        },
+        {
+            "url": "{schema}://bayseco.local/api",
+            "description": "Local server",
+            "variables": {
+                "schema": {
+                    "enum": [
+                        "https",
+                        "http"
+                    ],
+                    "default": "http"
+                }
+            }
+        }
+    ],
+    "paths": {
+        "/auth/send-sms": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Send Sms",
+                "description": "",
+                "operationId": "/auth/send-sms",
+                "requestBody": {
+                    "description": "Pass user credentials",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "format": "phone",
+                                        "example": "622783646"
+                                    },
+                                    "device_uuid": {
+                                        "type": "string",
+                                        "example": "d96da92a-d82e-11eb-b8bc-0242ac130003"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "SMS sent successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/requestBodies/response_403"
+                    },
+                    "422": {
+                        "description": "Error: Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "description": "these are the fields of the request",
+                                            "properties": {
+                                                "phone": {
+                                                    "example": [
+                                                        "El campo telefono es obligatorio."
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "parameters": {
+            "x_localization": {
+                "name": "X-localization",
+                "in": "header",
+                "description": "Set language parameter",
+                "schema": {
+                    "type": "string",
+                    "enum": [
+                        "es",
+                        "en",
+                        "ru"
+                    ],
+                    "example": "es"
+                }
+            },
+            "page": {
+                "name": "page",
+                "in": "query",
+                "description": "Page for pagination",
+                "schema": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "requestBodies": {
+            "response_200": {
+                "description": "OK",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": true
+                                },
+                                "message": {
+                                    "example": "Server message"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_201": {
+                "description": "Successful created",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "message": {
+                                    "example": "Server message"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_400": {
+                "description": "Error: Bad Request",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Solicitud Incorrecta"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_401": {
+                "description": "Error: Unauthorized",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "message": {
+                                    "example": "Unauthenticated."
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_403": {
+                "description": "Error: Forbidden",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "You do not have permissions for the requested resources"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_404": {
+                "description": "Error: Not Found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "No Encontrado"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_500": {
+                "description": "Error: Internal Server Error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Internal Server Error"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "api_key": {
+                "type": "apiKey",
+                "description": "Enter token in format (Bearer {token})",
+                "name": "Authorization",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "API Endpoints of Auth"
+        }
+    ],
+    "externalDocs": {
+        "description": "Bayseco",
+        "url": ""
+    },
+    "security": [
+        []
+    ]
+}

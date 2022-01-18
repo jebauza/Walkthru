@@ -24,7 +24,7 @@ use App\Http\Controllers\API\ConstructionController;
 Route::name('api.')->group(function () {
 
     Route::prefix('auth')->name('auth.')->group(function () {
-        Route::post('/send_sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
+        Route::post('/send-sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
         Route::post('/login', [AuthController::class, 'login'])->name('login');
         Route::get('/user', function (Request $request) {
             return $request->user();
