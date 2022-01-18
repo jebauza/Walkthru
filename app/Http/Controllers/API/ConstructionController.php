@@ -17,7 +17,7 @@ class ConstructionController extends BaseController
      */
     public function index()
     {
-        $constructions = Construction::orderBy('name')->get();
+        $constructions = Construction::orderBy('descripcion')->get();
 
         return $this->sendResponse(null, ConstructionResource::collection($constructions));
     }

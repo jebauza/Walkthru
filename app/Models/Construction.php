@@ -9,5 +9,7 @@ class Construction extends Model
 {
     use HasFactory;
 
-    protected $table = 'constructions';
+    protected $table = 'obras';
+
+    protected $primaryKey = 'identificador';
 }
