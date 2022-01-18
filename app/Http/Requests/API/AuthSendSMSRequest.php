@@ -53,7 +53,7 @@ class AuthSendSMSRequest extends FormRequest
 
         if($lastSMS && $lastSMS->created_at->diffInMinutes(now(), false) < 1)
         {
-            $validator->errors()->add('phone', __("You have already sent an SMS with a verification code, please wait a minute."));
+            $validator->errors()->add('phone', __("An SMS with a verification code has been sent, please wait a minute."));
         }
     }
 

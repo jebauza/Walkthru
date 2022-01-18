@@ -41,7 +41,7 @@ class AuthController extends BaseController
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", example=true),
-     *              @OA\Property(property="message", example="SMS sent successfully"),
+     *              @OA\Property(property="message", example="SMS enviado satisfactoriamente."),
      *          )
      *      ),
      *
@@ -50,7 +50,7 @@ class AuthController extends BaseController
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", example=false),
-     *              @OA\Property(property="message", example="The given data was invalid."),
+     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
      *              @OA\Property(property="errors", description="these are the fields of the request",
      *                  @OA\Property(property="phone", example={"El campo telefono es obligatorio."}),
      *              )
@@ -81,11 +81,11 @@ class AuthController extends BaseController
                 $new_sms_access->server_response = json_encode($smsResp);
                 if($new_sms_access->save()){
                     DB::commit();
-                    return $this->sendResponse('SMS sent successfully', null);
+                    return $this->sendResponse(__('SMS sent successfully.'), null);
                 }
             } else {
                 DB::rollBack();
-                return $this->sendError('Error en el envio de sms', null, 500);
+                return $this->sendError(__('SMS sending error.'), null, 500);
             }
 
         } catch (\Exception $e) {

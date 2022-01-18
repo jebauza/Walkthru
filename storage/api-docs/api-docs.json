@@ -102,7 +102,7 @@
                                             "example": false
                                         },
                                         "message": {
-                                            "example": "The given data was invalid."
+                                            "example": "Los datos proporcionados no son válidos."
                                         },
                                         "errors": {
                                             "description": "these are the fields of the request",
