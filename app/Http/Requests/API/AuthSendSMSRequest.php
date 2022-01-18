@@ -4,7 +4,7 @@ namespace App\Http\Requests\API;
 
 use App\Models\AccessSMS;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\API\FormRequest;
 use Propaganistas\LaravelPhone\PhoneNumber;
 
 class AuthSendSMSRequest extends FormRequest

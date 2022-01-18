@@ -98,6 +98,9 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
+                                        "success": {
+                                            "example": false
+                                        },
                                         "message": {
                                             "example": "The given data was invalid."
                                         },

@@ -49,6 +49,7 @@ class AuthController extends BaseController
      *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
+     *              @OA\Property(property="success", example=false),
      *              @OA\Property(property="message", example="The given data was invalid."),
      *              @OA\Property(property="errors", description="these are the fields of the request",
      *                  @OA\Property(property="phone", example={"El campo telefono es obligatorio."}),
