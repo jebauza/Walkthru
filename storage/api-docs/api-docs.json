@@ -58,7 +58,7 @@
                                     "phone": {
                                         "type": "string",
                                         "format": "phone",
-                                        "example": "622783646"
+                                        "example": "622787319"
                                     },
                                     "device_uuid": {
                                         "type": "string",
