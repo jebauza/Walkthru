@@ -33,7 +33,7 @@ class AuthController extends BaseController
      *          description="Pass user credentials",
      *          @OA\JsonContent(
      *              required={"phone"},
-     *              @OA\Property(property="phone", type="string", format="phone", example="622783646"),
+     *              @OA\Property(property="phone", type="string", format="phone", example="622787319"),
      *              @OA\Property(property="device_uuid", type="string", example="d96da92a-d82e-11eb-b8bc-0242ac130003"),
      *          ),
      *      ),
