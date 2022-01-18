@@ -41,7 +41,7 @@ class AuthController extends BaseController
      *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
-     *              @OA\Property(property="success", example=true),
+     *              @OA\Property(property="success", type="boolean", example=true),
      *              @OA\Property(property="message", example="SMS enviado satisfactoriamente."),
      *          )
      *      ),
@@ -50,13 +50,15 @@ class AuthController extends BaseController
      *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
-     *              @OA\Property(property="success", example=false),
+     *              @OA\Property(property="success", type="boolean", example=false),
      *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
      *              @OA\Property(property="errors", description="these are the fields of the request",
      *                  @OA\Property(property="phone", example={"El campo telefono es obligatorio."}),
      *              )
      *          )
      *      ),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
      * )
      */
     /**
@@ -107,7 +109,7 @@ class AuthController extends BaseController
      *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
-     *              @OA\Property(property="success", example=true),
+     *              @OA\Property(property="success", type="boolean", example=true),
      *              @OA\Property(property="message", example="Autenticación exitosa."),
      *              @OA\Property(property="data", description="these are the fields of the request",
      *                  @OA\Property(property="token_type", example="Bearer"),
@@ -121,7 +123,7 @@ class AuthController extends BaseController
      *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
-     *              @OA\Property(property="success", example=false),
+     *              @OA\Property(property="success", type="boolean", example=false),
      *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
      *              @OA\Property(property="errors",
      *                  @OA\Property(property="phone", example={"El campo teléfono es obligatorio."}),

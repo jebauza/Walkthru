@@ -36,7 +36,7 @@ use Illuminate\Http\Request;
  *      @OA\ServerVariable(
  *          serverVariable="schema",
  *          enum={"https", "http"},
- *          default="http"
+ *          default="https"
  *      )
  * )
  *
@@ -83,7 +83,7 @@ class BaseController extends Controller
     {
     	$response = [
             'success' => true,
-            'message' => $message ?? 'The request has been successful',
+            'message' => $message ?? __('The request has been successful.'),
         ];
 
         if (!$result == null) {

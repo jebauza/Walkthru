@@ -7,5 +7,6 @@
     "The access code is not valid, please request an access code again.": "El código de acceso no es válido, solicite un código de acceso nuevamente.",
     "Not Found.": "No Encontrado.",
     "Successful authentication.": "Autenticación exitosa.",
-    "Server failed.": "Error en el servidor."
+    "Server failed.": "Error en el servidor.",
+    "The request has been successful.": "La solicitud ha sido exitosa."
 }

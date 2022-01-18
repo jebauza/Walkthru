@@ -31,7 +31,7 @@
                         "https",
                         "http"
                     ],
-                    "default": "http"
+                    "default": "https"
                 }
             }
         }
@@ -78,6 +78,7 @@
                                 "schema": {
                                     "properties": {
                                         "success": {
+                                            "type": "boolean",
                                             "example": true
                                         },
                                         "message": {
@@ -99,6 +100,7 @@
                                 "schema": {
                                     "properties": {
                                         "success": {
+                                            "type": "boolean",
                                             "example": false
                                         },
                                         "message": {
@@ -120,6 +122,9 @@
                                 }
                             }
                         }
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
                     }
                 }
             }
@@ -143,6 +148,7 @@
                                 "schema": {
                                     "properties": {
                                         "success": {
+                                            "type": "boolean",
                                             "example": true
                                         },
                                         "message": {
@@ -179,6 +185,7 @@
                                 "schema": {
                                     "properties": {
                                         "success": {
+                                            "type": "boolean",
                                             "example": false
                                         },
                                         "message": {
@@ -210,9 +217,76 @@
                     }
                 }
             }
+        },
+        "/constructions": {
+            "get": {
+                "tags": [
+                    "Construction"
+                ],
+                "summary": "Get all Constructions",
+                "description": "",
+                "operationId": "/constructions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ConstructionResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
         }
     },
     "components": {
+        "schemas": {
+            "ConstructionResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 161
+                    },
+                    "code": {
+                        "type": "string",
+                        "example": "F001"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "TALENT CALLE JACINTO BENAVENTE PATERNA"
+                    }
+                },
+                "type": "object"
+            }
+        },
         "parameters": {
             "x_localization": {
                 "name": "X-localization",
