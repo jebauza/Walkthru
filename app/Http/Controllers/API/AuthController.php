@@ -184,4 +184,94 @@ class AuthController extends BaseController
             return $this->sendError($e->getMessage(), null, 500);
         }
     }
+
+    /**
+     * @OA\Post(
+     *      path="/auth/login-test",
+     *      operationId="/auth/login-test",
+     *      tags={"Auth"},
+     *      summary="Login",
+     *      description="Test login that does not send sms",
+     *
+     *      @OA\RequestBody(
+     *          @OA\JsonContent(
+     *              required={"phone", "code"},
+     *              @OA\Property(property="phone", type="string", example="622785142", title="required|string|phone:ES,mobile"),
+     *          ),
+     *          @OA\MediaType(
+     *              mediaType="multipart/form-data",
+     *              @OA\Schema(
+     *                  required={"phone", "code"},
+     *                  @OA\Property(property="phone", type="string", example="622785142", title="required|string|phone:ES,mobile"),
+     *              )
+     *          ),
+     *      ),
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="Autenticación exitosa."),
+     *              @OA\Property(property="data", description="these are the fields of the request",
+     *                  @OA\Property(property="token_type", example="Bearer"),
+     *                  @OA\Property(property="expires_at", example="2022-03-02 17:10:15"),
+     *                  @OA\Property(property="access_token", example="11|qJdB9zfmvWUEnKhxNExfYogIA7CZvUx7MI9GvcHl"),
+     *              )
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=422, description="Error: Unprocessable Entity",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=false),
+     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
+     *              @OA\Property(property="errors",
+     *                  @OA\Property(property="phone", example={"El campo teléfono es obligatorio."}),
+     *              )
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     * )
+     */
+    /**
+     * Login.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function loginTest(Request $request)
+    {
+        $user = User::where('phone', $request->phone)->first();
+
+        try {
+            DB::beginTransaction();
+
+            $user = $user ?? new User();
+            $user->phone = $request->phone;
+            $user->password = Hash::make($request->phone);
+
+            if($user->save())
+            {
+                Auth::loginUsingId($user->id);
+                $user = Auth::user();
+                $user->tokens()->delete();
+                $access_token = $user->createToken($user->phone)->plainTextToken;
+
+                $data = [
+                    'token_type' => 'Bearer',
+                    'expires_at' => now()->addMinutes(intval(config('sanctum.expiration')))->toDateTimeString(),
+                    'access_token' => $access_token
+                ];
+
+                DB::commit();
+                return $this->sendResponse(__('Successful authentication.'), $data);
+            } else {
+                DB::rollBack();
+                return $this->sendError(__('Server failed.'), null, 500);
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->sendError($e->getMessage(), null, 500);
+        }
+    }
 }

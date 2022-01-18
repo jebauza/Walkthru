@@ -8,6 +8,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\API\BaseController;
 use App\Http\Resources\ConstructionResource;
 
+/**
+ * @OA\Tag(
+ *     name="Construction",
+ *     description="API Endpoints of Construction"
+ * )
+ */
 class ConstructionController extends BaseController
 {
     /**

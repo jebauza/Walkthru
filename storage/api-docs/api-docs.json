@@ -218,6 +218,125 @@
                 }
             }
         },
+        "/auth/login-test": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login",
+                "description": "Test login that does not send sms",
+                "operationId": "/auth/login-test",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "title": "required|string|phone:ES,mobile",
+                                        "type": "string",
+                                        "example": "622785142"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "title": "required|string|phone:ES,mobile",
+                                        "type": "string",
+                                        "example": "622785142"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Autenticación exitosa."
+                                        },
+                                        "data": {
+                                            "description": "these are the fields of the request",
+                                            "properties": {
+                                                "token_type": {
+                                                    "example": "Bearer"
+                                                },
+                                                "expires_at": {
+                                                    "example": "2022-03-02 17:10:15"
+                                                },
+                                                "access_token": {
+                                                    "example": "11|qJdB9zfmvWUEnKhxNExfYogIA7CZvUx7MI9GvcHl"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Error: Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "example": "Los datos proporcionados no son válidos."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "phone": {
+                                                    "example": [
+                                                        "El campo teléfono es obligatorio."
+                                                    ]
+                                                },
+                                                "code": {
+                                                    "example": [
+                                                        "El campo código es obligatorio."
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                }
+            }
+        },
         "/constructions": {
             "get": {
                 "tags": [
@@ -265,6 +384,54 @@
                     }
                 ]
             }
+        },
+        "/employees": {
+            "get": {
+                "tags": [
+                    "Employee"
+                ],
+                "summary": "Get all Employee",
+                "description": "",
+                "operationId": "/employees",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/EmployeeResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -282,6 +449,27 @@
                     "name": {
                         "type": "string",
                         "example": "TALENT CALLE JACINTO BENAVENTE PATERNA"
+                    }
+                },
+                "type": "object"
+            },
+            "EmployeeResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 161
+                    },
+                    "code": {
+                        "type": "string",
+                        "example": "1074"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "ALVARO"
+                    },
+                    "lastname": {
+                        "type": "string",
+                        "example": "SOLARO PRINZO"
                     }
                 },
                 "type": "object"
@@ -494,6 +682,14 @@
         {
             "name": "Auth",
             "description": "API Endpoints of Auth"
+        },
+        {
+            "name": "Construction",
+            "description": "API Endpoints of Construction"
+        },
+        {
+            "name": "Employee",
+            "description": "API Endpoints of Employee"
         }
     ],
     "externalDocs": {
