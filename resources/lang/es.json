@@ -1,0 +1,12 @@
+{
+    "The given data was invalid.": "Los datos proporcionados no son válidos.",
+    "SMS sent successfully.": "SMS enviado satisfactoriamente.",
+    "SMS sending error.": "Error en el envío de SMS.",
+    "An SMS with a verification code has been sent, please wait a minute.": "Se ha enviado un SMS con un código de verificación, espere un minuto.",
+    "At the moment the system cannot send SMS. Wait a few minutes and try again.": "Por el momento el sistema no puede enviar SMS. Espere unos minutos y vuelva a intentarlo.",
+    "The access code is not valid, please request an access code again.": "El código de acceso no es válido, solicite un código de acceso nuevamente.",
+    "Not Found.": "No Encontrado.",
+    "Successful authentication.": "Autenticación exitosa.",
+    "Server failed.": "Error en el servidor.",
+    "The request has been successful.": "La solicitud ha sido exitosa."
+}

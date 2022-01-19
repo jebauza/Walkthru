@@ -4,7 +4,7 @@ namespace App\Http\Requests\API;
 
 use App\Models\AccessSMS;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\API\FormRequest;
 use Propaganistas\LaravelPhone\PhoneNumber;
 
 class AuthSendSMSRequest extends FormRequest
@@ -53,7 +53,7 @@ class AuthSendSMSRequest extends FormRequest
 
         if($lastSMS && $lastSMS->created_at->diffInMinutes(now(), false) < 1)
         {
-            $validator->errors()->add('phone', __("You have already sent an SMS with a verification code, please wait a minute."));
+            $validator->errors()->add('phone', __("An SMS with a verification code has been sent, please wait a minute."));
         }
     }
 
