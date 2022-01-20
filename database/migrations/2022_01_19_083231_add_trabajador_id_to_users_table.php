@@ -26,11 +26,11 @@ class AddTrabajadorIdToUsersTable extends Migration
      */
     public function down()
     {
-        //Schema::disableForeignKeyConstraints();
+        Schema::disableForeignKeyConstraints();
         Schema::table('users', function (Blueprint $table) {
             $table->dropForeign(['trabajador_id']);
             $table->dropColumn('trabajador_id');
         });
-        //Schema::enableForeignKeyConstraints();
+        Schema::enableForeignKeyConstraints();
     }
 }

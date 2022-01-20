@@ -25,24 +25,38 @@ class MyTest extends TestCase
         //dd(DB::connection('sqlite_old_database')->select('SELECT name FROM sqlite_master WHERE type = "table"'));
 
         //$usersDB = DB::connection('sqlite_old_database')->table('obras')->get()->first();
-        $constructionsInsert = collect([]);
-        $data = DB::connection('sqlite_old_database')->table('obras')->orderBy('Identificador')->get();
+        $detallepartesInsert = collect([]);
+        $data = DB::connection('sqlite_old_database')->table('detalleparte')->orderBy('Id')->get();
         foreach ($data as $key => $value) {
             $value = (array) $value;
-            dd($value['Codigo Obra']);
-            $constructionsInsert->push([
-                'id' => $value['Identificador'],
-                'code' => $value['Codigo Obra'],
-                'client_id' => $value['Cliente'],
-                'descripcion' => $value['Descripción'],
-                'start' => $value['Fecha Inicio'],
-                'end' => $value['Fecha Fin'],
-                'address' => $value['Direccion'],
-                'note' => $value['Notas'],
-                'phone' => $value['Telefono'],
+            $detallepartesInsert->push([
+                'id' => $value['Id'],
+                'parte_id' => $value['IdParte'],
+                'empleado_id' => $value['Empleado'],
+                'concepto' => $value['Concepto'],
+                'hr_cliente' => $value['Hr Cliente'],
+                'hr_trabajador' => $value['Hr Trabajador'],
+                'medicion' => $value['Medición'],
+
+                'created_at' => $value['Fecha'] ?? now(),
+                'updated_at' => $value['Fecha'] ?? now(),
             ]);
         }
-        dd($tables, $constructionsInsert);
+
+        /* foreach ($detallepartesInsert->chunk(1000) as $chunk) {
+            DB::table('detalleparte')->insert($chunk->toArray());
+        } */
+
+        $parteIds = DB::table('partes')->pluck('identificador');
+        $detallepartesInsert = $detallepartesInsert->groupBy('parte_id')
+                                            ->map(function ($item, $key) {
+                                                return ['parte_id' => $key];
+                                            });
+
+        $filtered = $detallepartesInsert->whereNotIn('parte_id', $parteIds);
+
+        $prueba = $parteIds = DB::table('partes')->where('identificador',5184)->first();
+        dd($filtered,$filtered->count(), $prueba);
         $response = $this->get('/');
 
         $response->assertStatus(200);
