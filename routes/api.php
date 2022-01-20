@@ -28,13 +28,10 @@ Route::name('api.')->group(function () {
         Route::post('/send-sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
         Route::post('/login', [AuthController::class, 'login'])->name('login');
         Route::post('/login-test', [AuthController::class, 'loginTest'])->name('loginTest');
-        Route::get('/user', function (Request $request) {
-            return $request->user();
-        })->middleware('auth:sanctum')->name('user');
+        Route::get('/user', [AuthController::class, 'userAuth'])->middleware('auth:sanctum')->name('user');
     });
 
     Route::middleware('auth:sanctum')->group( function () {
-
         Route::get('/constructions', [ConstructionController::class, 'index'])->name('constructions.index');
         Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
     });

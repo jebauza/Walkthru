@@ -316,11 +316,6 @@
                                                     "example": [
                                                         "El campo teléfono es obligatorio."
                                                     ]
-                                                },
-                                                "code": {
-                                                    "example": [
-                                                        "El campo código es obligatorio."
-                                                    ]
                                                 }
                                             },
                                             "type": "object"
@@ -335,6 +330,51 @@
                         "$ref": "#/components/requestBodies/response_500"
                     }
                 }
+            }
+        },
+        "/auth/user": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "User Auth",
+                "description": "Authenticated user.",
+                "operationId": "/auth/user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Authenticated user."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
             }
         },
         "/constructions": {
@@ -470,6 +510,27 @@
                     "lastname": {
                         "type": "string",
                         "example": "SOLARO PRINZO"
+                    }
+                },
+                "type": "object"
+            },
+            "UserResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 161
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 45
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "ALVARO SOLARO PRINZO"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+622587412"
                     }
                 },
                 "type": "object"
