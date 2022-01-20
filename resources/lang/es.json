@@ -8,5 +8,6 @@
     "Not Found.": "No Encontrado.",
     "Successful authentication.": "Autenticación exitosa.",
     "Server failed.": "Error en el servidor.",
-    "The request has been successful.": "La solicitud ha sido exitosa."
+    "The request has been successful.": "La solicitud ha sido exitosa.",
+    "Authenticated user.": "Usuario autenticado."
 }

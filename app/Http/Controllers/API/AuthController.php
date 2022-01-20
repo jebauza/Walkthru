@@ -7,6 +7,7 @@ use App\Models\AccessSMS;
 use App\Helpers\SMSHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\API\LoginRequest;
@@ -273,5 +274,41 @@ class AuthController extends BaseController
             DB::rollBack();
             return $this->sendError($e->getMessage(), null, 500);
         }
+    }
+
+
+    /**
+     * @OA\Get(
+     *      path="/auth/user",
+     *      operationId="/auth/user",
+     *      tags={"Auth"},
+     *      summary="User Auth",
+     *      description="Authenticated user.",
+     *      security={{"api_key": {}}},
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="Authenticated user."),
+     *              @OA\Property(property="data", ref="#/components/schemas/UserResource"),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     * )
+     */
+    /**
+     * userAuth.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function userAuth(Request $request)
+    {
+        $user = $request->user();
+
+        return $this->sendResponse(__('Authenticated user.'), new UserResource($user));
     }
 }
