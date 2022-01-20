@@ -31,6 +31,9 @@ class CreateDetalleparteTable extends Migration
             $table->timestamps();
         });
 
+        $limit = ini_get('memory_limit');
+        ini_set('memory_limit', '-1');
+
         $parteIds = DB::table('partes')->pluck('identificador');
         $trabajadorIds = DB::table('trabajadores')->pluck('identificador');
 
@@ -66,6 +69,8 @@ class CreateDetalleparteTable extends Migration
                 DB::table('detalleparte')->insert($chunk->toArray());
             }
         });
+
+        ini_set('memory_limit', $limit);
     }
 
     /**
