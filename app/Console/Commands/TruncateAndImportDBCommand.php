@@ -1,0 +1,175 @@
+<?php
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Artisan;
+
+class TruncateAndImportDBCommand extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'launch:import';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'This script is launched for import DB';
+
+    public function handle(): void
+    {
+        Artisan::call('cache:clear');
+        Artisan::call('config:clear');
+        
+        $limit = ini_get('memory_limit');
+        ini_set('memory_limit', '-1');
+
+        $this->truncate();
+        $this->importData();
+
+        ini_set('memory_limit', $limit);
+        $this->info('Scripts import DB successfully');
+    }
+
+    private function truncate(): void
+    {
+        try {
+            Schema::disableForeignKeyConstraints();
+            DB::beginTransaction();
+
+            DB::table('trabajadores')->truncate();
+            DB::table('obras')->truncate();
+            DB::table('partes')->truncate();
+            DB::table('detalleparte')->truncate();
+
+            DB::commit();
+            Schema::enableForeignKeyConstraints();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->error($e->getMessage());
+            return;
+        }
+
+        $this->info('Ready table truncate');
+    }
+
+    private function importData(): void
+    {
+        try {
+            // Obras
+            DB::transaction(function () {
+                $constructionsInsert = collect([]);
+                $data = DB::connection('sqlite_old_database')->table('obras')->orderBy('Identificador')->get();
+                foreach ($data as $key => $value) {
+                    $value = (array) $value;
+                    $constructionsInsert->push([
+                        'identificador' => $value['Identificador'],
+                        'codigo' => $value['Codigo Obra'],
+                        'descripcion' => $value['Descripción'],
+                        'cliente_id' => $value['Cliente'],
+                        'fecha_inicio' => $value['Fecha Inicio'],
+                        'fecha_fin' => $value['Fecha Fin'],
+                        'direccion' => $value['Direccion'],
+                        'notas' => $value['Notas'],
+                        'telefono' => $value['Telefono'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                foreach ($constructionsInsert->chunk(1000) as $chunk) {
+                    DB::table('obras')->insert($chunk->toArray());
+                }
+            });
+
+            // Trabajadores
+            DB::transaction(function () {
+                $employeesInsert = collect([]);
+                $data = DB::connection('sqlite_old_database')->table('trabajadores')->orderBy('Identificador')->get();
+                foreach ($data as $key => $value) {
+                    $value = (array) $value;
+                    $employeesInsert->push([
+                        'identificador' => $value['Identificador'],
+                        'codigo' => $value['Codigo'],
+                        'nombre' => $value['Nombre'],
+                        'apellidos' => $value['Apellidos'],
+                        'fecha_nacimiento' => $value['FechaNacimiento'],
+                        'dni' => $value['DNI'],
+                        'caducidad_dni' => $value['CaducidadDNI'],
+                        'telefono' => $value['Telefono'],
+                        'telefono1' => $value['Telefono1'],
+                        'categoria' => $value['Categoria'],
+
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                foreach ($employeesInsert->chunk(1000) as $chunk) {
+                    DB::table('trabajadores')->insert($chunk->toArray());
+                }
+            });
+
+            // Partes
+            DB::transaction(function () {
+                $partesInsert = collect([]);
+                $data = DB::connection('sqlite_old_database')->table('partes')->orderBy('Identificador')->get();
+                foreach ($data as $key => $value) {
+                    $value = (array) $value;
+                    $partesInsert->push([
+                        'identificador' => $value['Identificador'],
+                        'numero' => $value['numero'],
+                        'obra_id' => $value['Obra'],
+                        'fecha' => $value['Fecha'],
+                        'tipo' => $value['Tipo'],
+                        'firma' => $value['Firma'],
+
+                        'created_at' => $value['Fecha'] ?? now(),
+                        'updated_at' => $value['UltimaModificacion'] ?? now(),
+                    ]);
+                }
+
+                foreach ($partesInsert->chunk(1000) as $chunk) {
+                    DB::table('partes')->insert($chunk->toArray());
+                }
+            });
+
+            // Detalleparte
+            DB::transaction(function () {
+                $detallepartesInsert = collect([]);
+                $data = DB::connection('sqlite_old_database')->table('detalleparte')->orderBy('Id')->get();
+                foreach ($data as $key => $value) {
+                    $value = (array) $value;
+                    $detallepartesInsert->push([
+                        'id' => $value['Id'],
+                        'parte_id' => $value['IdParte'],
+                        'empleado_id' => $value['Empleado'],
+                        'concepto' => $value['Concepto'],
+                        'hr_cliente' => $value['Hr Cliente'],
+                        'hr_trabajador' => $value['Hr Trabajador'],
+                        'medicion' => $value['Medición'],
+
+                        'created_at' => $value['Fecha'] ?? now(),
+                        'updated_at' => $value['Fecha'] ?? now(),
+                    ]);
+                }
+
+                foreach ($detallepartesInsert->chunk(1000) as $chunk) {
+                    DB::table('detalleparte')->insert($chunk->toArray());
+                }
+            });
+
+        } catch (\Exception $e) {
+            $this->error($e->getMessage());
+            return;
+        }
+
+        $this->info('Ready data import');
+    }
+}

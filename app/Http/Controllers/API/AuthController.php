@@ -70,6 +70,12 @@ class AuthController extends BaseController
      */
     public function sendSMS(AuthSendSMSRequest $request)
     {
+        $user = User::phoneAuth($this->phone)->first();
+        if(!$user)
+        {
+            return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -120,7 +126,7 @@ class AuthController extends BaseController
      *          )
      *      ),
      *
-     *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
+     *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
      *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
@@ -145,20 +151,20 @@ class AuthController extends BaseController
     public function login(LoginRequest $request)
     {
         $access_sms = AccessSMS::authPhone($request->phone, $request->code)->latest()->first();
-
         if (!$access_sms) {
-            return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 404);
+            return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 403);
+        }
+
+        $user = User::phoneAuth($request->phone)->first();
+        if(!$user)
+        {
+            return $this->sendError(__("The phone does not have access to the application."), null, 403);
         }
 
         try {
             DB::beginTransaction();
 
-            if (!$user = $access_sms->user()) {
-                $user = new User();
-                $user->phone = $request->phone;
-                $user->password = Hash::make($request->phone);
-            }
-
+            $user->phone = $access_sms->phone;
             if($user->save())
             {
                 $access_sms->fill(['used'=>true])->save();
@@ -220,6 +226,8 @@ class AuthController extends BaseController
      *          )
      *      ),
      *
+     *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
+     *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=false),
@@ -241,12 +249,19 @@ class AuthController extends BaseController
      */
     public function loginTest(Request $request)
     {
-        $user = User::where('phone', $request->phone)->first();
+        $request->validate([
+            'phone' => 'required|string|phone:ES,mobile',
+        ]);
+
+        $user = User::phoneAuth($request->phone)->first();
+        if(!$user)
+        {
+            return $this->sendError(__("The phone does not have access to the application."), null, 403);
+        }
 
         try {
             DB::beginTransaction();
 
-            $user = $user ?? new User();
             $user->phone = $request->phone;
             $user->password = Hash::make($request->phone);
 

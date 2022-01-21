@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\Employee;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Builder;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -61,6 +62,24 @@ class User extends Authenticatable
         });
     }
 
+    // Scope
+    public function scopePhoneAuth($query, $param)
+    {
+        if ($param) {
+            $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
+
+            $query->whereHas('role', function (Builder $query1) {
+                $query1->whereIn('name', ['administrator','team_manager']);
+            })->where(function (Builder $query2) use ($phone){
+                return $query2->where('phone', $phone)
+                                ->orWhereHas('employee', function (Builder $query2) use ($phone) {
+                                    $phoneConvert = str_replace(" ", "", PhoneNumber::make($phone)->formatNational()); //622964587
+                                    $query2->where('telefono', 'like', "%$phoneConvert%")
+                                            ->orWhere('telefono1', 'like', "%$phoneConvert%");
+                                });
+            });
+        }
+    }
 
     /**
      * Get the role that owns the User
@@ -79,6 +98,6 @@ class User extends Authenticatable
      */
     public function employee()
     {
-        return $this->hasOne(Employee::class, 'trabajador_id', 'identificador');
+        return $this->hasOne(Employee::class, 'identificador', 'trabajador_id');
     }
 }

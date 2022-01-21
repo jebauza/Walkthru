@@ -175,8 +175,8 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/requestBodies/response_404"
+                    "403": {
+                        "$ref": "#/components/requestBodies/response_403"
                     },
                     "422": {
                         "description": "Error: Unprocessable Entity",
@@ -296,6 +296,9 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "$ref": "#/components/requestBodies/response_403"
                     },
                     "422": {
                         "description": "Error: Unprocessable Entity",
@@ -472,6 +475,57 @@
                     }
                 ]
             }
+        },
+        "/temporary/store": {
+            "post": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Store part",
+                "description": "",
+                "operationId": "/temporary/store",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/temp_parte_store_request"
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Se ha creado el elemento correctamente."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TempParteResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/temp_parte_store_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -510,6 +564,64 @@
                     "lastname": {
                         "type": "string",
                         "example": "SOLARO PRINZO"
+                    }
+                },
+                "type": "object"
+            },
+            "TempParteResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 161
+                    },
+                    "construction_id": {
+                        "type": "integer",
+                        "example": 45
+                    },
+                    "construction_code": {
+                        "title": "nullable",
+                        "type": "string",
+                        "example": "F001"
+                    },
+                    "construction_name": {
+                        "title": "nullable",
+                        "type": "string",
+                        "example": "ACCIONA PALACIO DEL TEMPLE"
+                    },
+                    "date": {
+                        "type": "string",
+                        "example": "2022-01-04 10:00:00"
+                    },
+                    "employees": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 102
+                                },
+                                "name": {
+                                    "title": "nullable",
+                                    "type": "string",
+                                    "example": "ROLANDO ROGER TORREBLANCA LOPEZ"
+                                },
+                                "code": {
+                                    "title": "nullable",
+                                    "type": "string",
+                                    "example": "981"
+                                },
+                                "hours": {
+                                    "type": "integer",
+                                    "example": 8
+                                },
+                                "comment": {
+                                    "title": "nullable",
+                                    "type": "string",
+                                    "example": "Buen trabajador"
+                                }
+                            },
+                            "type": "object"
+                        }
                     }
                 },
                 "type": "object"
@@ -728,6 +840,142 @@
                         }
                     }
                 }
+            },
+            "temp_parte_store_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "construction_id",
+                                "date",
+                                "employees"
+                            ],
+                            "properties": {
+                                "construction_id": {
+                                    "title": "required|integer|exists:obras,identificador",
+                                    "type": "integer",
+                                    "example": 256
+                                },
+                                "construction_code": {
+                                    "title": "nullable|string|exists:obras,identificador|max:191",
+                                    "type": "string",
+                                    "example": "U003"
+                                },
+                                "date": {
+                                    "title": "required|date_format:Y-m-d H:i:s|before_or_equal:today",
+                                    "type": "string",
+                                    "example": "2022-01-04 10:00:00"
+                                },
+                                "employees": {
+                                    "title": "required|array|min:1",
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "title": "required|integer|exists:trabajadores,identificador",
+                                                "type": "integer",
+                                                "example": 102
+                                            },
+                                            "code": {
+                                                "title": "nullable|string|exists:trabajadores,codigo|max:191",
+                                                "type": "string",
+                                                "example": "981"
+                                            },
+                                            "hours": {
+                                                "title": "required|integer|min:0",
+                                                "type": "integer",
+                                                "example": 8
+                                            },
+                                            "comment": {
+                                                "title": "nullable|string",
+                                                "type": "string",
+                                                "example": "Buen trabajador"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "temp_parte_store_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "construction_id": {
+                                            "example": [
+                                                "El campo construction_id es obligatorio."
+                                            ]
+                                        },
+                                        "construction_code": {
+                                            "example": [
+                                                "El campo construction_code es inválido."
+                                            ]
+                                        },
+                                        "date": {
+                                            "example": [
+                                                "fecha debe ser una fecha anterior o igual a today."
+                                            ]
+                                        },
+                                        "employees": {
+                                            "example": [
+                                                "El campo employees es obligatorio."
+                                            ]
+                                        },
+                                        "employees.0.id": {
+                                            "example": [
+                                                "El campo id es obligatorio."
+                                            ]
+                                        },
+                                        "employees.1.id": {
+                                            "example": [
+                                                "El campo id es obligatorio."
+                                            ]
+                                        },
+                                        "employees.2.code": {
+                                            "example": [
+                                                "El campo code es inválido."
+                                            ]
+                                        },
+                                        "employees.2.hours": {
+                                            "example": [
+                                                "El campo hours debe ser un número entero."
+                                            ]
+                                        },
+                                        "employees.3.hours": {
+                                            "example": [
+                                                "El campo hours debe ser un número entero."
+                                            ]
+                                        },
+                                        "employees.3.comment": {
+                                            "example": [
+                                                "El campo comment es inválido."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
             }
         },
         "securitySchemes": {
@@ -751,6 +999,10 @@
         {
             "name": "Employee",
             "description": "API Endpoints of Employee"
+        },
+        {
+            "name": "Part",
+            "description": "API Endpoints of Part"
         }
     ],
     "externalDocs": {
