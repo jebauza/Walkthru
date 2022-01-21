@@ -14,8 +14,7 @@ class AddTrabajadorIdToUsersTable extends Migration
     public function up()
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->unsignedBigInteger('trabajador_id')->nullable()->after('id');
-            $table->foreign('trabajador_id')->references('identificador')->on('trabajadores')->onDelete('set null');
+            $table->bigInteger('trabajador_id')->nullable()->after('id');
         });
     }
 
@@ -26,11 +25,8 @@ class AddTrabajadorIdToUsersTable extends Migration
      */
     public function down()
     {
-        Schema::disableForeignKeyConstraints();
         Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['trabajador_id']);
             $table->dropColumn('trabajador_id');
         });
-        Schema::enableForeignKeyConstraints();
     }
 }

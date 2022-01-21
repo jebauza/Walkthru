@@ -17,11 +17,8 @@ class CreateDetalleparteTable extends Migration
         Schema::create('detalleparte', function (Blueprint $table) {
             $table->id();
 
-            $table->unsignedBigInteger('parte_id')->nullable();
-            $table->foreign('parte_id')->references('identificador')->on('partes');
-
-            $table->unsignedBigInteger('empleado_id')->nullable();
-            $table->foreign('empleado_id')->references('identificador')->on('trabajadores');
+            $table->bigInteger('parte_id')->nullable();
+            $table->bigInteger('empleado_id')->nullable();
 
             $table->string('concepto')->nullable();
             $table->double('hr_cliente')->nullable();

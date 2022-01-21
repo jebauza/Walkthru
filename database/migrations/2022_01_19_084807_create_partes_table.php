@@ -18,9 +18,7 @@ class CreatePartesTable extends Migration
             $table->bigIncrements('identificador');
 
             $table->string('numero')->nullable();
-
-            $table->unsignedBigInteger('obra_id');
-            $table->foreign('obra_id')->references('identificador')->on('obras');
+            $table->bigInteger('obra_id');
 
             $table->dateTime('fecha');
             $table->smallInteger('tipo')->nullable();
