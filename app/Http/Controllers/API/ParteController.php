@@ -31,10 +31,9 @@ class ParteController extends BaseController
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ParteStoreRequest $request)
+    public function store(Request $request)
     {
-        return $this->sendResponse('Solicitud validada', $request->all());
-        dd('store');
+
     }
 
     /**

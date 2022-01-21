@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Models\Parte;
 use App\Models\Employee;
 use Illuminate\Support\Facades\DB;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class MyTest extends TestCase
@@ -38,9 +39,10 @@ class MyTest extends TestCase
 
         $prueba = $parteIds = DB::table('partes')->where('identificador',5184)->first(); */
 
-        $employee = Employee::first();
+        $phone = (string) PhoneNumber::make('622 783646')->ofCountry('ES');
+        $phone = str_replace(" ", "", PhoneNumber::make($phone)->formatNational());
 
-        dd($employee->partes->count(), $employee);
+        dd($phone);
 
 
         $response = $this->get('/');

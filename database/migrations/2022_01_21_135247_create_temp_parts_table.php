@@ -16,8 +16,13 @@ class CreateTempPartsTable extends Migration
         Schema::create('temp_parts', function (Blueprint $table) {
             $table->id();
 
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
+
             $table->bigInteger('construction_id');
             $table->string('construction_code')->nullable();
+            $table->bigInteger('created_manager_id')->nullable();
+            $table->string('created_manager_code')->nullable();
             $table->date('date');
 
             $table->softDeletes();

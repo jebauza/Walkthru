@@ -21,6 +21,23 @@ return [
             'name' => 'Administrador',
             'password' => 'Qwe123456*asd',
             'email' => 'administrador@bayseco.es',
+            'phone' => '622222222',
+        ],
+        [
+            'id' => 2,
+            'role_id' => 1,
+            'name' => 'Jorge Ernesto',
+            'password' => 'Qwe123456*asd',
+            'email' => 'jebauza@bayseco.es',
+            'phone' => '622783646',
+        ],
+        [
+            'id' => 3,
+            'role_id' => 2,
+            'name' => 'Angel Hilario Cubel',
+            'password' => 'Qwe123456*asd',
+            'email' => 'Angel@bayseco.es',
+            'phone' => '654568598',
         ],
     ],
 ];

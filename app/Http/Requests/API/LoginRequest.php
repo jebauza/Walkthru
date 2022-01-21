@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\API;
 
+use App\Models\User;
 use App\Http\Requests\API\FormRequest;
 
 class LoginRequest extends FormRequest

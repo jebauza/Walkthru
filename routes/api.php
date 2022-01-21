@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\ParteController;
 use App\Http\Controllers\API\EmployeeController;
+use App\Http\Controllers\API\TempParteController;
 use App\Http\Controllers\API\ConstructionController;
 
 /*
@@ -37,7 +38,10 @@ Route::name('api.')->group(function () {
         Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
 
         Route::prefix('partes')->name('partes.')->group(function () {
-            Route::post('/store', [ParteController::class, 'store'])->name('store');
+            Route::get('/', [ParteController::class, 'index'])->name('index');
+            //Route::get('/last', [ParteController::class, 'last'])->name('last');
+
+            Route::post('/temporary/store', [TempParteController::class, 'store'])->name('temporary.store');
         });
     });
 });
