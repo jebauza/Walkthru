@@ -10,5 +10,6 @@
     "Server failed.": "Error en el servidor.",
     "The request has been successful.": "La solicitud ha sido exitosa.",
     "Authenticated user.": "Usuario autenticado.",
-    "The phone does not have access to the application.": "El teléfono no tiene acceso a la aplicación."
+    "The phone does not have access to the application.": "El teléfono no tiene acceso a la aplicación.",
+    "The element has been created successfully.": "Se ha creado el elemento correctamente."
 }

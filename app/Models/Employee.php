@@ -15,6 +15,14 @@ class Employee extends Model
 
     protected $primaryKey = 'identificador';
 
+    protected $appends = ['fullName'];
+
+    // Attributes
+    function getFullNameAttribute()
+    {
+        return $this->nombre . ($this->apellidos ? ' ' . $this->apellidos : '');
+    }
+
     /**
      * Get the user that owns the Employee
      *

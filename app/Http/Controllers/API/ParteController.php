@@ -9,8 +9,8 @@ use App\Http\Requests\API\ParteStoreRequest;
 
 /**
  * @OA\Tag(
- *     name="Parte",
- *     description="API Endpoints of Parte"
+ *     name="Part",
+ *     description="API Endpoints of Part"
  * )
  */
 class ParteController extends BaseController
