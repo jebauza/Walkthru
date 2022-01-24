@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Resources\TempParteResource;
 use App\Http\Controllers\API\BaseController;
-use App\Http\Requests\API\TempParteStoreRequest;
+use App\Http\Requests\API\TempParteStoreUpdateRequest;
 
 
 class TempParteController extends BaseController
@@ -44,7 +44,7 @@ class TempParteController extends BaseController
      *
      *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
      *
-     *      @OA\Response(response=422, ref="#/components/requestBodies/temp_parte_store_response_422"),
+     *      @OA\Response(response=422, ref="#/components/requestBodies/temp_parte_store_update_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
      * )
@@ -55,7 +55,7 @@ class TempParteController extends BaseController
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(TempParteStoreRequest $request)
+    public function store(TempParteStoreUpdateRequest $request)
     {
         try {
             DB::beginTransaction();
@@ -106,9 +106,42 @@ class TempParteController extends BaseController
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(TempParteStoreUpdateRequest $request, $tpart_id)
     {
-        //
+        $tpart = TempPart::find($tpart_id);
+        if (!$tpart) {
+            return $this->sendError(__('Not Found.'), null, 404);
+        }
+
+        try {
+            DB::beginTransaction();
+            $tpart->temp_pdetails()->delete();
+
+            $tpart->created_by = $request->user()->id;
+            $tpart->construction_id = $request->construction_id;
+            $tpart->construction_code = $request->construction_code;
+            $tpart->created_manager_id = $request->user()->employee ? $request->user()->employee->identificador : null;
+            $tpart->created_manager_code = $request->user()->employee ? $request->user()->employee->codigo : null;
+            $tpart->date = $request->date;
+            if ($tpart->save()) {
+                foreach ($request->employees as $key => $e) {
+                    $new_pdetail = TempPDetail::create([
+                            'tpart_id' => $tpart->id,
+                            'employee_id' => $e['id'],
+                            'employee_code' => $e['code'] ?? null,
+                            'hours' => $e['hours'] . ":00:00",
+                            'comment' => $e['comment'] ?? null,
+                    ]);
+                }
+            }
+
+            DB::commit();
+            return $this->sendResponse(__('The item has been edited successfully.'), new TempParteResource($tpart), 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->sendError($e->getMessage(), null, 500);
+        }
     }
 
     /**

@@ -514,7 +514,7 @@
                         "$ref": "#/components/requestBodies/response_401"
                     },
                     "422": {
-                        "$ref": "#/components/requestBodies/temp_parte_store_response_422"
+                        "$ref": "#/components/requestBodies/temp_parte_store_update_response_422"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
@@ -902,7 +902,7 @@
                     }
                 }
             },
-            "temp_parte_store_response_422": {
+            "temp_parte_store_update_response_422": {
                 "description": "Error: Unprocessable Entity",
                 "content": {
                     "application/json": {

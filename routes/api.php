@@ -41,7 +41,10 @@ Route::name('api.')->group(function () {
             Route::get('/', [ParteController::class, 'index'])->name('index');
             //Route::get('/last', [ParteController::class, 'last'])->name('last');
 
-            Route::post('/temporary/store', [TempParteController::class, 'store'])->name('temporary.store');
+            Route::prefix('temporary')->name('temporary.')->group(function () {
+                Route::post('/store', [TempParteController::class, 'store'])->name('store');
+                Route::post('/{tpart_id}/update', [TempParteController::class, 'update'])->name('update');
+            });
         });
     });
 });
