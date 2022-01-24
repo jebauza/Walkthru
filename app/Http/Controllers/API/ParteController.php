@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Models\Parte;
+use App\Models\TempPart;
 use Illuminate\Http\Request;
 use App\Http\Resources\EmployeeResource;
+use Illuminate\Database\Eloquent\Builder;
 use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\ParteStoreRequest;
+use App\Http\Resources\ParteCollectionPaginateResource;
 
 /**
  * @OA\Tag(
@@ -22,7 +26,17 @@ class ParteController extends BaseController
      */
     public function index()
     {
+        $tpartes = TempPart::with('temp_pdetails','construction')->orderBy('date', 'DESC')->get();
+        $partes = Parte::with('detail_employees','construction')
+                        /* ->whereHas('detail_employees', function (Builder $query) {
+                            $query->wherePivot('hr_trabajador', '>', 0);
+                        }) */
+                        ->orderBy('fecha', 'DESC')
+                        ->get();
 
+        $respPaginate = $tpartes->concat($partes)->paginate();
+
+        return $this->sendResponse(null, new ParteCollectionPaginateResource($respPaginate), 200);
     }
 
     /**
