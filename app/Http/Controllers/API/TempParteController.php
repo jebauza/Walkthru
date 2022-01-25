@@ -112,10 +112,10 @@ class TempParteController extends BaseController
      *
      *      @OA\RequestBody(ref="#/components/requestBodies/temp_parte_store_update_request"),
      *
-     *      @OA\Response(response=201, description="OK",
+     *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=true),
-     *              @OA\Property(property="message", example="Se ha creado el elemento correctamente."),
+     *              @OA\Property(property="message", example="The item has been edited successfully."),
      *              @OA\Property(property="data", ref="#/components/schemas/TempParteResource"),
      *          )
      *      ),
@@ -166,7 +166,7 @@ class TempParteController extends BaseController
             }
 
             DB::commit();
-            return $this->sendResponse(__('The item has been edited successfully.'), new TempParteResource($tpart), 201);
+            return $this->sendResponse(__('The item has been edited successfully.'), new TempParteResource($tpart), 200);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -175,13 +175,57 @@ class TempParteController extends BaseController
     }
 
     /**
+     * @OA\Get(
+     *      path="/partes/temporary/{tpart_id}/delete",
+     *      operationId="/partes/temporary/{tpart_id}/delete",
+     *      tags={"Part"},
+     *      summary="Delete part",
+     *      description="",
+     *      security={{"api_key": {}}},
+     *
+     *      @OA\Parameter(ref="#/components/parameters/tpart_id"),
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="The item has been successfully removed."),
+     *              @OA\Property(property="data", ref="#/components/schemas/TempParteResource"),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
+     *
+     *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     * )
+     */
+    /**
      * Remove the specified resource from storage.
      *
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy($tpart_id)
     {
-        //
+        $tpart = TempPart::find($tpart_id);
+        if (!$tpart) {
+            return $this->sendError(__('Not Found.'), null, 404);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            //$tpart->temp_pdetails()->delete();
+            $tpart->delete(); //Soft Deleted;
+            DB::table('temp_parts')->where('id', $tpart->id)->delete();
+
+            DB::commit();
+            return $this->sendResponse(__('The item has been successfully removed.'), new TempParteResource($tpart), 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->sendError($e->getMessage(), null, 500);
+        }
     }
 }

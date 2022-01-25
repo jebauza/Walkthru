@@ -544,7 +544,7 @@
                     "$ref": "#/components/requestBodies/temp_parte_store_update_request"
                 },
                 "responses": {
-                    "201": {
+                    "200": {
                         "description": "OK",
                         "content": {
                             "application/json": {
@@ -555,7 +555,7 @@
                                             "example": true
                                         },
                                         "message": {
-                                            "example": "Se ha creado el elemento correctamente."
+                                            "example": "The item has been edited successfully."
                                         },
                                         "data": {
                                             "$ref": "#/components/schemas/TempParteResource"
@@ -574,6 +574,59 @@
                     },
                     "422": {
                         "$ref": "#/components/requestBodies/temp_parte_store_update_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/{tpart_id}/delete": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Delete part",
+                "description": "",
+                "operationId": "/partes/temporary/{tpart_id}/delete",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/tpart_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The item has been successfully removed."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TempParteResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"

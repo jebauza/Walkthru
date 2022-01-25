@@ -44,6 +44,7 @@ Route::name('api.')->group(function () {
             Route::prefix('temporary')->name('temporary.')->group(function () {
                 Route::post('/store', [TempParteController::class, 'store'])->name('store');
                 Route::post('/{tpart_id}/update', [TempParteController::class, 'update'])->name('update');
+                Route::get('/{tpart_id}/delete', [TempParteController::class, 'destroy'])->name('destroy');
             });
         });
     });
