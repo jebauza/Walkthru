@@ -31,7 +31,7 @@ class DeployCommand extends Command
         Artisan::call('clear-compiled');
         //Artisan::call('queue:restart');
 
-        Artisan::call('launch:import');
+        //Artisan::call('launch:import');
 
         $this->optimizeApp();
         $this->info('Scripts launched successfully');
