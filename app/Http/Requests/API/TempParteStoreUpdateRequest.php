@@ -17,7 +17,7 @@ class TempParteStoreUpdateRequest extends FormRequest
     }
 
     /**
-     * @OA\RequestBody(required=true, request="temp_parte_store_request",
+     * @OA\RequestBody(required=true, request="temp_parte_store_update_request",
      *      @OA\JsonContent(
      *              required={"construction_id", "date", "employees"},
      *              @OA\Property(property="construction_id", type="integer", example=256, title="required|integer|exists:obras,identificador"),
