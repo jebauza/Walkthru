@@ -476,16 +476,16 @@
                 ]
             }
         },
-        "/temporary/store": {
+        "/partes/temporary/store": {
             "post": {
                 "tags": [
                     "Part"
                 ],
                 "summary": "Store part",
                 "description": "",
-                "operationId": "/temporary/store",
+                "operationId": "/partes/temporary/store",
                 "requestBody": {
-                    "$ref": "#/components/requestBodies/temp_parte_store_request"
+                    "$ref": "#/components/requestBodies/temp_parte_store_update_request"
                 },
                 "responses": {
                     "201": {
@@ -514,7 +514,66 @@
                         "$ref": "#/components/requestBodies/response_401"
                     },
                     "422": {
-                        "$ref": "#/components/requestBodies/temp_parte_store_response_422"
+                        "$ref": "#/components/requestBodies/temp_parte_store_update_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/{tpart_id}/update": {
+            "post": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Update part",
+                "description": "",
+                "operationId": "/partes/temporary/{tpart_id}/update",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/tpart_id"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/temp_parte_store_update_request"
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Se ha creado el elemento correctamente."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TempParteResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/temp_parte_store_update_response_422"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
@@ -670,6 +729,16 @@
                 "schema": {
                     "type": "integer",
                     "example": 1
+                }
+            },
+            "tpart_id": {
+                "name": "tpart_id",
+                "in": "path",
+                "description": "Temporay Part identifier",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": "3"
                 }
             }
         },
@@ -841,7 +910,7 @@
                     }
                 }
             },
-            "temp_parte_store_request": {
+            "temp_parte_store_update_request": {
                 "required": true,
                 "content": {
                     "application/json": {
@@ -902,7 +971,7 @@
                     }
                 }
             },
-            "temp_parte_store_response_422": {
+            "temp_parte_store_update_response_422": {
                 "description": "Error: Unprocessable Entity",
                 "content": {
                     "application/json": {

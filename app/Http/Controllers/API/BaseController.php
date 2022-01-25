@@ -71,6 +71,18 @@ use Illuminate\Http\Request;
  *      )
  * )
  *
+ * @OA\Parameter(
+ *      parameter="tpart_id",
+ *      name="tpart_id",
+ *      in="path",
+ *      required=true,
+ *      description="Temporay Part identifier",
+ *      @OA\Schema(
+ *          type="integer",
+ *          example="3"
+ *      )
+ * )
+ *
  */
 class BaseController extends Controller
 {

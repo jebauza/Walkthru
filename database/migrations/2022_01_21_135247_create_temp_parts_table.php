@@ -23,7 +23,7 @@ class CreateTempPartsTable extends Migration
             $table->string('construction_code')->nullable();
             $table->bigInteger('created_manager_id')->nullable();
             $table->string('created_manager_code')->nullable();
-            $table->date('date');
+            $table->dateTime('date');
 
             $table->softDeletes();
             $table->timestamps();
@@ -40,7 +40,6 @@ class CreateTempPartsTable extends Migration
             $table->time('hours')->default('00:00:00');
             $table->text('comment')->nullable();
 
-            $table->softDeletes();
             $table->timestamps();
         });
     }

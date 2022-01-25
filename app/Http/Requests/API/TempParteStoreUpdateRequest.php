@@ -4,7 +4,7 @@ namespace App\Http\Requests\API;
 
 use App\Http\Requests\API\FormRequest;
 
-class TempParteStoreRequest extends FormRequest
+class TempParteStoreUpdateRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -17,7 +17,7 @@ class TempParteStoreRequest extends FormRequest
     }
 
     /**
-     * @OA\RequestBody(required=true, request="temp_parte_store_request",
+     * @OA\RequestBody(required=true, request="temp_parte_store_update_request",
      *      @OA\JsonContent(
      *              required={"construction_id", "date", "employees"},
      *              @OA\Property(property="construction_id", type="integer", example=256, title="required|integer|exists:obras,identificador"),
@@ -41,6 +41,7 @@ class TempParteStoreRequest extends FormRequest
      */
     public function rules()
     {
+        $tpart_id = $this->route('tpart_id') ?? null;
         return [
             'construction_id' => 'required|integer|exists:obras,identificador',
             'construction_code' => 'nullable|string|exists:obras,identificador|max:191',
@@ -54,7 +55,7 @@ class TempParteStoreRequest extends FormRequest
     }
 
     /**
-     * @OA\RequestBody(request="temp_parte_store_response_422", description="Error: Unprocessable Entity",
+     * @OA\RequestBody(request="temp_parte_store_update_response_422", description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=false),
      *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
