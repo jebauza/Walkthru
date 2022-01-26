@@ -6,6 +6,7 @@ use App\Models\TempPart;
 use App\Models\TempPDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Resources\PartResource;
 use App\Http\Resources\TempParteResource;
 use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\TempParteStoreUpdateRequest;
@@ -28,7 +29,7 @@ class TempParteController extends BaseController
      *      path="/partes/temporary/store",
      *      operationId="/partes/temporary/store",
      *      tags={"Part"},
-     *      summary="Store part",
+     *      summary="Store temporary part",
      *      description="",
      *      security={{"api_key": {}}},
      *
@@ -60,17 +61,17 @@ class TempParteController extends BaseController
         try {
             DB::beginTransaction();
 
-            $new_tparte = new TempPart();
-            $new_tparte->created_by = $request->user()->id;
-            $new_tparte->construction_id = $request->construction_id;
-            $new_tparte->construction_code = $request->construction_code;
-            $new_tparte->created_manager_id = $request->user()->employee ? $request->user()->employee->identificador : null;
-            $new_tparte->created_manager_code = $request->user()->employee ? $request->user()->employee->codigo : null;
-            $new_tparte->date = $request->date;
-            if ($new_tparte->save()) {
+            $newTParte = new TempPart();
+            $newTParte->created_by = $request->user()->id;
+            $newTParte->construction_id = $request->construction_id;
+            $newTParte->construction_code = $request->construction_code;
+            $newTParte->created_manager_id = $request->user()->employee ? $request->user()->employee->identificador : null;
+            $newTParte->created_manager_code = $request->user()->employee ? $request->user()->employee->codigo : null;
+            $newTParte->date = $request->date;
+            if ($newTParte->save()) {
                 foreach ($request->employees as $key => $e) {
                     $new_pdetail = TempPDetail::create([
-                            'tpart_id' => $new_tparte->id,
+                            'tpart_id' => $newTParte->id,
                             'employee_id' => $e['id'],
                             'employee_code' => $e['code'] ?? null,
                             'hours' => $e['hours'] . ":00:00",
@@ -80,7 +81,7 @@ class TempParteController extends BaseController
             }
 
             DB::commit();
-            return $this->sendResponse(__('The element has been created successfully.'), new TempParteResource($new_tparte), 201);
+            return $this->sendResponse(__('The element has been created successfully.'), new TempParteResource($newTParte), 201);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -89,26 +90,57 @@ class TempParteController extends BaseController
     }
 
     /**
+     * @OA\Get(
+     *      path="/partes/temporary/{tpartId}/show",
+     *      operationId="/partes/temporary/{tpartId}/show",
+     *      tags={"Part"},
+     *      summary="Show temporary part",
+     *      description="",
+     *      security={{"api_key": {}}},
+     *
+     *      @OA\Parameter(ref="#/components/parameters/tpartId"),
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="The request has been successful."),
+     *              @OA\Property(property="data", ref="#/components/schemas/PartResource"),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
+     *
+     *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     * )
+     */
+    /**
      * Display the specified resource.
      *
-     * @param  int  $id
+     * @param  int  $tpartId
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show($tpartId)
     {
-        //
+        $tpart = TempPart::with('temp_pdetails','construction')->find($tpartId);
+        if (!$tpart) {
+            return $this->sendError(__('Not Found.'), null, 404);
+        }
+
+        return $this->sendResponse(null, new PartResource($tpart), 200);
     }
 
     /**
      * @OA\Post(
-     *      path="/partes/temporary/{tpart_id}/update",
-     *      operationId="/partes/temporary/{tpart_id}/update",
+     *      path="/partes/temporary/{tpartId}/update",
+     *      operationId="/partes/temporary/{tpartId}/update",
      *      tags={"Part"},
-     *      summary="Update part",
+     *      summary="Update temporary part",
      *      description="",
      *      security={{"api_key": {}}},
      *
-     *      @OA\Parameter(ref="#/components/parameters/tpart_id"),
+     *      @OA\Parameter(ref="#/components/parameters/tpartId"),
      *
      *      @OA\RequestBody(ref="#/components/requestBodies/temp_parte_store_update_request"),
      *
@@ -136,9 +168,9 @@ class TempParteController extends BaseController
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(TempParteStoreUpdateRequest $request, $tpart_id)
+    public function update(TempParteStoreUpdateRequest $request, $tpartId)
     {
-        $tpart = TempPart::find($tpart_id);
+        $tpart = TempPart::find($tpartId);
         if (!$tpart) {
             return $this->sendError(__('Not Found.'), null, 404);
         }
@@ -155,8 +187,8 @@ class TempParteController extends BaseController
             $tpart->date = $request->date;
             if ($tpart->save()) {
                 foreach ($request->employees as $key => $e) {
-                    $new_pdetail = TempPDetail::create([
-                            'tpart_id' => $tpart->id,
+                    $newTempPDetail = TempPDetail::create([
+                            'tpartId' => $tpart->id,
                             'employee_id' => $e['id'],
                             'employee_code' => $e['code'] ?? null,
                             'hours' => $e['hours'] . ":00:00",
@@ -176,14 +208,14 @@ class TempParteController extends BaseController
 
     /**
      * @OA\Get(
-     *      path="/partes/temporary/{tpart_id}/delete",
-     *      operationId="/partes/temporary/{tpart_id}/delete",
+     *      path="/partes/temporary/{tpartId}/delete",
+     *      operationId="/partes/temporary/{tpartId}/delete",
      *      tags={"Part"},
-     *      summary="Delete part",
+     *      summary="Delete temporary part",
      *      description="",
      *      security={{"api_key": {}}},
      *
-     *      @OA\Parameter(ref="#/components/parameters/tpart_id"),
+     *      @OA\Parameter(ref="#/components/parameters/tpartId"),
      *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
@@ -206,9 +238,9 @@ class TempParteController extends BaseController
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($tpart_id)
+    public function destroy($tpartId)
     {
-        $tpart = TempPart::find($tpart_id);
+        $tpart = TempPart::find($tpartId);
         if (!$tpart) {
             return $this->sendError(__('Not Found.'), null, 404);
         }

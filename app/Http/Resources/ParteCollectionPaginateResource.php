@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use App\Models\Parte;
 use App\Models\TempPart;
-use App\Models\Construction;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class ParteCollectionPaginateResource extends ResourceCollection
@@ -17,7 +16,6 @@ class ParteCollectionPaginateResource extends ResourceCollection
      */
     public function toArray($request)
     {
-        //dd($this->getCollection()->);
         return [
             'total' => $this->total(),
             'lastPage' => $this->lastPage(),
@@ -38,17 +36,43 @@ class ParteCollectionPaginateResource extends ResourceCollection
                             });
 
                             return [
-                                'model' => $isParte ? 'Parte' : 'TempPart',
-                                'is_editable' => $item instanceof TempPart,
+                                'typeModel' => $isParte ? 'Parte' : 'TempPart',
+                                'isEditable' => $item instanceof TempPart,
                                 'id' => $isParte ? $item->identificador : $item->id,
                                 'number' => $isParte ? $item->numero : null,
-                                'construction_id' => $construction ? $construction->getKey() : null,
-                                'construction_name' => $construction ? $construction->descripcion : null,
+                                'constructionId' => $construction ? $construction->getKey() : null,
+                                'constructionName' => $construction ? $construction->descripcion : null,
                                 'date' => $isParte ? $item->fecha : $item->date,
-                                'quantity_employees' => $isParte ? $item->detail_employees->count() : $item->temp_pdetails->count(),
-                                'quantity_hours' => $quantity_hours,
+                                'quantityEmployees' => $isParte ? $item->detail_employees->count() : $item->temp_pdetails->count(),
+                                'quantityHours' => $quantity_hours,
                             ];
                         })->all(), //$this->items(),
         ];
     }
+
+    /**
+     *
+     * @OA\Schema(
+     *      schema="ParteCollectionPaginateResource",
+     *      @OA\Property(property="total", type="integer", example=10060),
+     *      @OA\Property(property="lastPage", type="integer", example=671),
+     *      @OA\Property(property="perPage", type="integer", example=15),
+     *      @OA\Property(property="currentPage", type="integer", example=1),
+     *      @OA\Property(property="path", type="string", example="https://bayseco.local/api/partes/paginate"),
+     *      @OA\Property(property="count", type="integer", example=1),
+     *      @OA\Property(property="items", type="array",
+     *          @OA\Items(
+     *              @OA\Property(property="typeModel", type="string", example="TempPart", title="in:Parte,TempPart"),
+     *              @OA\Property(property="isEditable", type="boolean", example=true),
+     *              @OA\Property(property="id", type="integer", example=10090),
+     *              @OA\Property(property="number", type="string", example="5"),
+     *              @OA\Property(property="constructionId", type="integer", example=181),
+     *              @OA\Property(property="constructionName", type="string", example="UTE DEPURADORA DE MONCOFAR"),
+     *              @OA\Property(property="date", type="string", example="2015-05-08 00:00:00"),
+     *              @OA\Property(property="quantityEmployees", type="integer", example=3),
+     *              @OA\Property(property="quantityHours", type="integer", example=27),
+     *          )
+     *      ),
+     * )
+     */
 }

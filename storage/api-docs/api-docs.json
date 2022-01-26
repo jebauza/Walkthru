@@ -476,12 +476,160 @@
                 ]
             }
         },
+        "/partes/paginate": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Paginate part",
+                "description": "",
+                "operationId": "/partes/paginate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/page"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ParteCollectionPaginateResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/last": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Last part",
+                "description": "",
+                "operationId": "/partes/last",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/{partId}/show": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Show part",
+                "description": "",
+                "operationId": "/partes/{partId}/show",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/partId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
         "/partes/temporary/store": {
             "post": {
                 "tags": [
                     "Part"
                 ],
-                "summary": "Store part",
+                "summary": "Store temporary part",
                 "description": "",
                 "operationId": "/partes/temporary/store",
                 "requestBody": {
@@ -527,17 +675,70 @@
                 ]
             }
         },
-        "/partes/temporary/{tpart_id}/update": {
+        "/partes/temporary/{tpartId}/show": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Show temporary part",
+                "description": "",
+                "operationId": "/partes/temporary/{tpartId}/show",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/tpartId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/{tpartId}/update": {
             "post": {
                 "tags": [
                     "Part"
                 ],
-                "summary": "Update part",
+                "summary": "Update temporary part",
                 "description": "",
-                "operationId": "/partes/temporary/{tpart_id}/update",
+                "operationId": "/partes/temporary/{tpartId}/update",
                 "parameters": [
                     {
-                        "$ref": "#/components/parameters/tpart_id"
+                        "$ref": "#/components/parameters/tpartId"
                     }
                 ],
                 "requestBody": {
@@ -586,17 +787,17 @@
                 ]
             }
         },
-        "/partes/temporary/{tpart_id}/delete": {
+        "/partes/temporary/{tpartId}/delete": {
             "get": {
                 "tags": [
                     "Part"
                 ],
-                "summary": "Delete part",
+                "summary": "Delete temporary part",
                 "description": "",
-                "operationId": "/partes/temporary/{tpart_id}/delete",
+                "operationId": "/partes/temporary/{tpartId}/delete",
                 "parameters": [
                     {
-                        "$ref": "#/components/parameters/tpart_id"
+                        "$ref": "#/components/parameters/tpartId"
                     }
                 ],
                 "responses": {
@@ -676,6 +877,154 @@
                     "lastname": {
                         "type": "string",
                         "example": "SOLARO PRINZO"
+                    }
+                },
+                "type": "object"
+            },
+            "PartResource": {
+                "properties": {
+                    "typeModel": {
+                        "title": "in:Parte,TempPart",
+                        "type": "string",
+                        "example": "TempPart"
+                    },
+                    "isEditable": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "id": {
+                        "type": "integer",
+                        "example": 10090
+                    },
+                    "number": {
+                        "title": "can null",
+                        "type": "string",
+                        "example": 5
+                    },
+                    "constructionId": {
+                        "type": "integer",
+                        "example": 460
+                    },
+                    "constructionName": {
+                        "type": "string",
+                        "example": "Lluvia"
+                    },
+                    "date": {
+                        "type": "string",
+                        "example": "2019-04-01 00:00:00"
+                    },
+                    "quantityEmployees": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "quantityHours": {
+                        "type": "integer",
+                        "example": 62
+                    },
+                    "employees": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 1321
+                                },
+                                "code": {
+                                    "title": "can nullable",
+                                    "type": "string",
+                                    "example": "SOREM"
+                                },
+                                "name": {
+                                    "title": "can nullable",
+                                    "type": "string",
+                                    "example": "MIGUEL ANGEL SORRENTINO REBULL"
+                                },
+                                "hours": {
+                                    "type": "double",
+                                    "example": 5
+                                },
+                                "comment": {
+                                    "title": "can nullable",
+                                    "type": "string",
+                                    "example": "Baja"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ParteCollectionPaginateResource": {
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "example": 10060
+                    },
+                    "lastPage": {
+                        "type": "integer",
+                        "example": 671
+                    },
+                    "perPage": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "currentPage": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "path": {
+                        "type": "string",
+                        "example": "https://bayseco.local/api/partes/paginate"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "typeModel": {
+                                    "title": "in:Parte,TempPart",
+                                    "type": "string",
+                                    "example": "TempPart"
+                                },
+                                "isEditable": {
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "id": {
+                                    "type": "integer",
+                                    "example": 10090
+                                },
+                                "number": {
+                                    "type": "string",
+                                    "example": "5"
+                                },
+                                "constructionId": {
+                                    "type": "integer",
+                                    "example": 181
+                                },
+                                "constructionName": {
+                                    "type": "string",
+                                    "example": "UTE DEPURADORA DE MONCOFAR"
+                                },
+                                "date": {
+                                    "type": "string",
+                                    "example": "2015-05-08 00:00:00"
+                                },
+                                "quantityEmployees": {
+                                    "type": "integer",
+                                    "example": 3
+                                },
+                                "quantityHours": {
+                                    "type": "integer",
+                                    "example": 27
+                                }
+                            },
+                            "type": "object"
+                        }
                     }
                 },
                 "type": "object"
@@ -784,14 +1133,24 @@
                     "example": 1
                 }
             },
-            "tpart_id": {
-                "name": "tpart_id",
+            "tpartId": {
+                "name": "tpartId",
                 "in": "path",
                 "description": "Temporay Part identifier",
                 "required": true,
                 "schema": {
                     "type": "integer",
                     "example": "3"
+                }
+            },
+            "partId": {
+                "name": "partId",
+                "in": "path",
+                "description": "Part identifier",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": "11"
                 }
             }
         },

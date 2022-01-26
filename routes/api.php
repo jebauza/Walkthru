@@ -38,13 +38,16 @@ Route::name('api.')->group(function () {
         Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
 
         Route::prefix('partes')->name('partes.')->group(function () {
-            Route::get('/', [ParteController::class, 'index'])->name('index');
+            Route::get('/paginate', [ParteController::class, 'paginate'])->name('paginate');
+            Route::get('/last', [ParteController::class, 'last'])->name('last');
+            Route::get('/{partId}/show', [ParteController::class, 'show'])->name('show');
             //Route::get('/last', [ParteController::class, 'last'])->name('last');
 
             Route::prefix('temporary')->name('temporary.')->group(function () {
                 Route::post('/store', [TempParteController::class, 'store'])->name('store');
-                Route::post('/{tpart_id}/update', [TempParteController::class, 'update'])->name('update');
-                Route::get('/{tpart_id}/delete', [TempParteController::class, 'destroy'])->name('destroy');
+                Route::post('/{tpartId}/update', [TempParteController::class, 'update'])->name('update');
+                Route::get('/{tpartId}/delete', [TempParteController::class, 'destroy'])->name('destroy');
+                Route::get('/{tpartId}/show', [TempParteController::class, 'show'])->name('show');
             });
         });
     });

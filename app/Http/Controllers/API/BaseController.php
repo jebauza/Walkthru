@@ -72,14 +72,26 @@ use Illuminate\Http\Request;
  * )
  *
  * @OA\Parameter(
- *      parameter="tpart_id",
- *      name="tpart_id",
+ *      parameter="tpartId",
+ *      name="tpartId",
  *      in="path",
  *      required=true,
  *      description="Temporay Part identifier",
  *      @OA\Schema(
  *          type="integer",
  *          example="3"
+ *      )
+ * )
+ *
+ * @OA\Parameter(
+ *      parameter="partId",
+ *      name="partId",
+ *      in="path",
+ *      required=true,
+ *      description="Part identifier",
+ *      @OA\Schema(
+ *          type="integer",
+ *          example="11"
  *      )
  * )
  *
