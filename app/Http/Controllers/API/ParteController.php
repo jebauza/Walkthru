@@ -65,43 +65,6 @@ class ParteController extends BaseController
     }
 
     /**
-     * @OA\Get(
-     *      path="/partes/last",
-     *      operationId="/partes/last",
-     *      tags={"Part"},
-     *      summary="Last part",
-     *      description="",
-     *      security={{"api_key": {}}},
-     *
-     *      @OA\Response(response=200, description="OK",
-     *          @OA\JsonContent(
-     *              @OA\Property(property="success", type="boolean", example=true),
-     *              @OA\Property(property="message", example="The request has been successful."),
-     *              @OA\Property(property="data", ref="#/components/schemas/PartResource"),
-     *          )
-     *      ),
-     *
-     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
-     *
-     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Display the specified resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function last()
-    {
-        $partLast = TempPart::with('temp_pdetails','construction')->orderBy('date', 'DESC')->first();
-        if ($partLast) {
-            $partLast = Parte::with('detail_employees','construction')->orderBy('fecha', 'DESC')->first();
-        }
-
-        return $this->sendResponse(null, new PartResource($partLast), 200);
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request

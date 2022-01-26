@@ -95,6 +95,18 @@ use Illuminate\Http\Request;
  *      )
  * )
  *
+ * @OA\Parameter(
+ *      parameter="constructionId",
+ *      name="constructionId",
+ *      in="path",
+ *      required=true,
+ *      description="Construction identifier",
+ *      @OA\Schema(
+ *          type="integer",
+ *          example="22"
+ *      )
+ * )
+ *
  */
 class BaseController extends Controller
 {

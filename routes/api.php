@@ -34,14 +34,17 @@ Route::name('api.')->group(function () {
     });
 
     Route::middleware('auth:sanctum')->group( function () {
-        Route::get('/constructions', [ConstructionController::class, 'index'])->name('constructions.index');
+
+        Route::prefix('constructions')->name('constructions.')->group(function () {
+            Route::get('/', [ConstructionController::class, 'index'])->name('index');
+            Route::get('/{constructionId}/last-part', [ConstructionController::class, 'lastPart'])->name('last-part');
+        });
+
         Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
 
         Route::prefix('partes')->name('partes.')->group(function () {
             Route::get('/paginate', [ParteController::class, 'paginate'])->name('paginate');
-            Route::get('/last', [ParteController::class, 'last'])->name('last');
             Route::get('/{partId}/show', [ParteController::class, 'show'])->name('show');
-            //Route::get('/last', [ParteController::class, 'last'])->name('last');
 
             Route::prefix('temporary')->name('temporary.')->group(function () {
                 Route::post('/store', [TempParteController::class, 'store'])->name('store');

@@ -428,6 +428,59 @@
                 ]
             }
         },
+        "/constructions/{constructionId}/last-part": {
+            "get": {
+                "tags": [
+                    "Construction"
+                ],
+                "summary": "Last construction part",
+                "description": "",
+                "operationId": "/constructions/{constructionId}/last-part",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/constructionId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
         "/employees": {
             "get": {
                 "tags": [
@@ -505,51 +558,6 @@
                                         },
                                         "data": {
                                             "$ref": "#/components/schemas/ParteCollectionPaginateResource"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/requestBodies/response_401"
-                    },
-                    "500": {
-                        "$ref": "#/components/requestBodies/response_500"
-                    }
-                },
-                "security": [
-                    {
-                        "api_key": []
-                    }
-                ]
-            }
-        },
-        "/partes/last": {
-            "get": {
-                "tags": [
-                    "Part"
-                ],
-                "summary": "Last part",
-                "description": "",
-                "operationId": "/partes/last",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "example": "The request has been successful."
-                                        },
-                                        "data": {
-                                            "$ref": "#/components/schemas/PartResource"
                                         }
                                     },
                                     "type": "object"
@@ -1151,6 +1159,16 @@
                 "schema": {
                     "type": "integer",
                     "example": "11"
+                }
+            },
+            "constructionId": {
+                "name": "constructionId",
+                "in": "path",
+                "description": "Construction identifier",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": "22"
                 }
             }
         },
