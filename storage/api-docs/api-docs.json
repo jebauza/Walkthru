@@ -254,7 +254,7 @@
                                     "phone": {
                                         "title": "required|string|phone:ES,mobile",
                                         "type": "string",
-                                        "example": "622785142"
+                                        "example": "687097114"
                                     }
                                 },
                                 "type": "object"

@@ -69,7 +69,7 @@ class User extends Authenticatable
             $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
 
             $query->whereHas('role', function (Builder $query1) {
-                $query1->whereIn('name', ['administrator','team_manager']);
+                $query1->whereIn('roles.id', [Role::ROLE_ADMINISTRATOR,Role::ROLE_TEAM_MANAGER]);
             })->where(function (Builder $query2) use ($phone){
                 return $query2->where('phone', $phone)
                                 ->orWhereHas('employee', function (Builder $query2) use ($phone) {
@@ -78,6 +78,15 @@ class User extends Authenticatable
                                             ->orWhere('telefono1', 'like', "%$phoneConvert%");
                                 });
             });
+        }
+    }
+
+    public function scopePhone($query, $param)
+    {
+        if ($param) {
+            $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
+
+            $query->where('phone', $phone);
         }
     }
 

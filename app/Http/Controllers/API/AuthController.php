@@ -157,25 +157,31 @@ class AuthController extends BaseController
             return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 403);
         }
 
+        $user = User::phone($request->phone)->first();
         $employee = Employee::phone($request->phone)->canMakePart()->first();
+
         if (!$employee) {
-            return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            if (!$user || $user->isAdministrator() == false) {
+                return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            }
         }
 
         try {
             DB::beginTransaction();
 
-            $user = $employee->user;
-            if(!$user)
-            {
-                $user = new User();
-                $user->trabajador_id = $employee->getKey();
-                $user->role_id = Role::ROLE_TEAM_MANAGER;
-            }
+            if ($employee) {
+                $user = $employee->user;
+                if(!$user)
+                {
+                    $user = new User();
+                    $user->trabajador_id = $employee->getKey();
+                    $user->role_id = Role::ROLE_TEAM_MANAGER;
+                }
 
-            $user->name = $employee->fullName;
-            $user->password = Hash::make($request->phone);
-            $user->phone = $access_sms->phone;
+                $user->name = $employee->fullName;
+                $user->password = Hash::make($request->phone);
+                $user->phone = $access_sms->phone;
+            }
 
             if($user->save())
             {
@@ -214,7 +220,7 @@ class AuthController extends BaseController
      *      @OA\RequestBody(
      *          @OA\JsonContent(
      *              required={"phone", "code"},
-     *              @OA\Property(property="phone", type="string", example="622785142", title="required|string|phone:ES,mobile"),
+     *              @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
      *          ),
      *          @OA\MediaType(
      *              mediaType="multipart/form-data",
@@ -264,25 +270,31 @@ class AuthController extends BaseController
             'phone' => 'required|string|phone:ES,mobile',
         ]);
 
+        $user = User::phone($request->phone)->first();
         $employee = Employee::phone($request->phone)->canMakePart()->first();
+
         if (!$employee) {
-            return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            if (!$user || $user->isAdministrator() == false) {
+                return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            }
         }
 
         try {
             DB::beginTransaction();
 
-            $user = $employee->user;
-            if(!$user)
-            {
-                $user = new User();
-                $user->trabajador_id = $employee->getKey();
-                $user->role_id = Role::ROLE_TEAM_MANAGER;
-            }
+            if ($employee) {
+                $user = $employee->user;
+                if(!$user)
+                {
+                    $user = new User();
+                    $user->trabajador_id = $employee->getKey();
+                    $user->role_id = Role::ROLE_TEAM_MANAGER;
+                }
 
-            $user->name = $employee->fullName;
-            $user->phone = $request->phone;
-            $user->password = Hash::make($request->phone);
+                $user->name = $employee->fullName;
+                $user->phone = $request->phone;
+                $user->password = Hash::make($request->phone);
+            }
 
             if($user->save())
             {
