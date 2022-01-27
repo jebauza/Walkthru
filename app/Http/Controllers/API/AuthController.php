@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Models\Role;
 use App\Models\User;
+use App\Models\Employee;
 use App\Models\AccessSMS;
 use App\Helpers\SMSHelper;
 use Illuminate\Http\Request;
@@ -11,6 +13,7 @@ use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\API\LoginRequest;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\AuthSendSMSRequest;
 
@@ -70,9 +73,8 @@ class AuthController extends BaseController
      */
     public function sendSMS(AuthSendSMSRequest $request)
     {
-        $user = User::phoneAuth($this->phone)->first();
-        if(!$user)
-        {
+        $employee = Employee::phone($request->phone)->canMakePart()->first();
+        if (!$employee) {
             return $this->sendError(__('The phone does not have access to the application.'), null, 403);
         }
 
@@ -155,21 +157,30 @@ class AuthController extends BaseController
             return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 403);
         }
 
-        $user = User::phoneAuth($request->phone)->first();
-        if(!$user)
-        {
-            return $this->sendError(__("The phone does not have access to the application."), null, 403);
+        $employee = Employee::phone($request->phone)->canMakePart()->first();
+        if (!$employee) {
+            return $this->sendError(__('The phone does not have access to the application.'), null, 403);
         }
 
         try {
             DB::beginTransaction();
 
+            $user = $employee->user;
+            if(!$user)
+            {
+                $user = new User();
+                $user->trabajador_id = $employee->getKey();
+                $user->role_id = Role::ROLE_TEAM_MANAGER;
+            }
+
+            $user->name = $employee->fullName;
+            $user->password = Hash::make($request->phone);
             $user->phone = $access_sms->phone;
+
             if($user->save())
             {
                 $access_sms->fill(['used'=>true])->save();
                 Auth::loginUsingId($user->id);
-                $user = Auth::user();
                 $user->tokens()->delete();
                 $access_token = $user->createToken($user->phone)->plainTextToken;
 
@@ -209,7 +220,7 @@ class AuthController extends BaseController
      *              mediaType="multipart/form-data",
      *              @OA\Schema(
      *                  required={"phone", "code"},
-     *                  @OA\Property(property="phone", type="string", example="622785142", title="required|string|phone:ES,mobile"),
+     *                  @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
      *              )
      *          ),
      *      ),
@@ -253,22 +264,29 @@ class AuthController extends BaseController
             'phone' => 'required|string|phone:ES,mobile',
         ]);
 
-        $user = User::phoneAuth($request->phone)->first();
-        if(!$user)
-        {
-            return $this->sendError(__("The phone does not have access to the application."), null, 403);
+        $employee = Employee::phone($request->phone)->canMakePart()->first();
+        if (!$employee) {
+            return $this->sendError(__('The phone does not have access to the application.'), null, 403);
         }
 
         try {
             DB::beginTransaction();
 
+            $user = $employee->user;
+            if(!$user)
+            {
+                $user = new User();
+                $user->trabajador_id = $employee->getKey();
+                $user->role_id = Role::ROLE_TEAM_MANAGER;
+            }
+
+            $user->name = $employee->fullName;
             $user->phone = $request->phone;
             $user->password = Hash::make($request->phone);
 
             if($user->save())
             {
                 Auth::loginUsingId($user->id);
-                $user = Auth::user();
                 $user->tokens()->delete();
                 $access_token = $user->createToken($user->phone)->plainTextToken;
 
