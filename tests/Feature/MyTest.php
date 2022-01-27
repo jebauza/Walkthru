@@ -25,9 +25,12 @@ class MyTest extends TestCase
 
         $sql = file_get_contents(database_path('baysecoDB.sql'));
         DB::connection('sqlite_old_database')->unprepared($sql); */
-        //dd(DB::connection('sqlite_old_database')->select('SELECT name FROM sqlite_master WHERE type = "table"'));
 
-        //$usersDB = DB::connection('sqlite_old_database')->table('obras')->get()->first();
+
+        // dd(DB::connection('sqlite_old_database')->select('SELECT name FROM sqlite_master WHERE type = "table"'));
+
+        // $employees = DB::connection('sqlite_old_database')->table('trabajadores')->whereNotNull('Obra')->get();
+
 
         /* $parteIds = DB::table('partes')->pluck('identificador');
         $detallepartesInsert = $detallepartesInsert->groupBy('parte_id')
@@ -39,10 +42,7 @@ class MyTest extends TestCase
 
         $prueba = $parteIds = DB::table('partes')->where('identificador',5184)->first(); */
 
-        $phone = (string) PhoneNumber::make('622 783646')->ofCountry('ES');
-        $phone = str_replace(" ", "", PhoneNumber::make($phone)->formatNational());
-
-        dd($phone);
+        // dd($usersDB);
 
 
         $response = $this->get('/');

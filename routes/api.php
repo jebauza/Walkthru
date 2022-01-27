@@ -30,10 +30,10 @@ Route::name('api.')->group(function () {
         Route::post('/send-sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
         Route::post('/login', [AuthController::class, 'login'])->name('login');
         Route::post('/login-test', [AuthController::class, 'loginTest'])->name('loginTest');
-        Route::get('/user', [AuthController::class, 'userAuth'])->middleware('auth:sanctum')->name('user');
+        Route::get('/user', [AuthController::class, 'userAuth'])->middleware(['auth:sanctum','isValidEmployee'])->name('user');
     });
 
-    Route::middleware('auth:sanctum')->group( function () {
+    Route::middleware(['auth:sanctum','isValidEmployee'])->group( function () {
 
         Route::prefix('constructions')->name('constructions.')->group(function () {
             Route::get('/', [ConstructionController::class, 'index'])->name('index');

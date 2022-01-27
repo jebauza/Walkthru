@@ -33,7 +33,7 @@ return [
         ],
         [
             'id' => 3,
-            'role_id' => 2,
+            'role_id' => 1,
             'name' => 'Angel Hilario Cubel',
             'password' => 'Qwe123456*asd',
             'email' => 'Angel@bayseco.es',

@@ -26,7 +26,7 @@ class TruncateAndImportDBCommand extends Command
     {
         Artisan::call('cache:clear');
         Artisan::call('config:clear');
-        
+
         $limit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
@@ -47,6 +47,7 @@ class TruncateAndImportDBCommand extends Command
             DB::table('obras')->truncate();
             DB::table('partes')->truncate();
             DB::table('detalleparte')->truncate();
+            DB::table('obra_trabajador')->truncate();
 
             DB::commit();
             Schema::enableForeignKeyConstraints();
@@ -113,6 +114,27 @@ class TruncateAndImportDBCommand extends Command
 
                 foreach ($employeesInsert->chunk(1000) as $chunk) {
                     DB::table('trabajadores')->insert($chunk->toArray());
+                }
+            });
+
+            // Obra - Trabajador
+            DB::transaction(function () {
+                $obraTrabajadorInsert = collect([]);
+                $data = DB::connection('sqlite_old_database')->table('trabajadores')->whereNotNull('Obra')->get();
+                foreach ($data as $key => $value) {
+                    $value = (array) $value;
+                    $obraTrabajadorInsert->push([
+                        'obra_id' => (int) $value['Obra'],
+                        'trabajador_id' => (int) $value['Identificador'],
+                        'can_part' => true,
+
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                foreach ($obraTrabajadorInsert->chunk(1000) as $chunk) {
+                    DB::table('obra_trabajador')->insert($chunk->toArray());
                 }
             });
 

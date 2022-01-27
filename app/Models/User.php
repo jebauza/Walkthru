@@ -100,4 +100,20 @@ class User extends Authenticatable
     {
         return $this->hasOne(Employee::class, 'identificador', 'trabajador_id');
     }
+
+    /**
+     * User is admin
+     *
+     * @return boolean
+     */
+    public function isAdministrator()
+    {
+        $role = $this->role;
+
+        if ($role && $role->id == Role::ROLE_ADMINISTRATOR) {
+            return true;
+        }
+
+        return false;
+    }
 }

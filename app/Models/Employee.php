@@ -4,7 +4,10 @@ namespace App\Models;
 
 use App\Models\User;
 use App\Models\Parte;
+use App\Models\Construction;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Employee extends Model
@@ -20,7 +23,25 @@ class Employee extends Model
     // Attributes
     function getFullNameAttribute()
     {
-        return $this->nombre . ($this->apellidos ? ' ' . $this->apellidos : '');
+        return trim(($this->nombre ?? '') . ($this->apellidos ? ' ' . $this->apellidos : ''));
+    }
+
+    // Scope
+    public function scopePhone($query, $param)
+    {
+        if ($param) {
+            $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
+            $phoneConvert = str_replace(" ", "", PhoneNumber::make($phone)->formatNational()); //622964587
+
+            $query->where('telefono', 'like', "%$phoneConvert%")
+                    ->orWhere('telefono1', 'like', "%$phoneConvert%");
+
+        }
+    }
+
+    public function scopeCanMakePart($query)
+    {
+        $query->has('constructionsCanMakePart', '>', 0);
     }
 
     /**
@@ -43,5 +64,40 @@ class Employee extends Model
         return $this->belongsToMany(Parte::class, 'detalleparte', 'empleado_id', 'parte_id')
                     ->withPivot('id', 'concepto','hr_cliente','hr_trabajador','medicion')
                     ->withTimestamps();
+    }
+
+    /**
+     * The roles that belong to the Constructions
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function constructions()
+    {
+        return $this->belongsToMany(Construction::class, 'obra_trabajador', 'trabajador_id', 'obra_id')
+                    ->withPivot('id','trabajador_id','obra_id', 'can_part')
+                    ->withTimestamps();
+    }
+
+    /**
+     * The roles that belong to the Constructions can make part
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function constructionsCanMakePart()
+    {
+        return $this->belongsToMany(Construction::class, 'obra_trabajador', 'trabajador_id', 'obra_id')
+                    ->wherePivot('can_part', 1)
+                    ->withPivot('id','trabajador_id','obra_id', 'can_part')
+                    ->withTimestamps();
+    }
+
+    /**
+     * The employee can write part in some construction
+     *
+     * @return boolean
+     */
+    public function canMakePart()
+    {
+        return $this->constructionsCanMakePart()->count() > 0;
     }
 }
