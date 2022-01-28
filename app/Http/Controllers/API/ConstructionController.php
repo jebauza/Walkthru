@@ -50,7 +50,7 @@ class ConstructionController extends BaseController
      */
     public function index()
     {
-        $constructions = Construction::orderBy('descripcion')->get();
+        $constructions = Construction::filterByAuthEmployee()->orderBy('descripcion')->get();
 
         return $this->sendResponse(null, ConstructionResource::collection($constructions));
     }

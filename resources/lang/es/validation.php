@@ -170,5 +170,8 @@ return [
         'year'                  => 'año',
 
         'code'                  => 'código',
+        'startDate'             => 'fecha de inicio',
+        'endDate'               => 'fecha final',
+        'constructionId'        => 'obra id',
     ],
 ];

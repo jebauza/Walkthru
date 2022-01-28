@@ -489,6 +489,11 @@
                 "summary": "Get all Employee",
                 "description": "",
                 "operationId": "/employees",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/constructionId"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -542,6 +547,34 @@
                         "$ref": "#/components/parameters/page"
                     }
                 ],
+                "requestBody": {
+                    "description": "",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "constructionId": {
+                                        "title": "nullable|integer|exists:obras,identificador",
+                                        "type": "integer",
+                                        "example": 335
+                                    },
+                                    "startDate": {
+                                        "title": "nullable|required_with:endDate|date_format:Y-m-d",
+                                        "type": "string",
+                                        "example": "2015-09-01"
+                                    },
+                                    "endDate": {
+                                        "title": "nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate",
+                                        "type": "string",
+                                        "example": "2015-09-09"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "OK",
