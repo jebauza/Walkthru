@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use App\Models\Employee;
 use App\Models\Construction;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Parte extends Model
@@ -14,6 +16,39 @@ class Parte extends Model
     protected $table = 'partes';
 
     protected $primaryKey = 'identificador';
+
+    // Scope
+    public function scopeFilterByAuthEmployee($query, User $u = null)
+    {
+        $user = $u ?? auth()->user();
+        if ($user && $user->isAdministrator() == false) {
+            $employee = $user->employee;
+            $constructionIdsCanMakePart = $employee->constructionsCanMakePart->pluck('identificador');
+
+            return $query->whereIn('obra_id', $constructionIdsCanMakePart);
+        }
+
+        return $query;
+    }
+
+    public function scopeFilterDateRange($query, Carbon $start = null, Carbon $end = null)
+    {
+        if ($start && $end) {
+            return $query->whereDate('fecha', '>=', $start->toDateString())
+                            ->whereDate('fecha', '<=', $end->toDateString());
+        }
+
+        return $query;
+    }
+
+    public function scopeFilterConstruction($query, $constructionId)
+    {
+        if ($constructionId) {
+            return $query->where('obra_id', $constructionId);
+        }
+
+        return $query;
+    }
 
     /**
      * Get the user that owns the construction

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use App\Models\TempPDetail;
 use App\Models\Construction;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,39 @@ class TempPart extends Model
     use HasFactory, SoftDeletes;
 
     protected $table = 'temp_parts';
+
+    // Scope
+    public function scopeFilterByAuthEmployee($query, User $u = null)
+    {
+        $user = $u ?? auth()->user();
+        if ($user && $user->isAdministrator() == false) {
+            $employee = $user->employee;
+            $constructionIdsCanMakePart = $employee->constructionsCanMakePart->pluck('identificador');
+
+            return $query->whereIn('construction_id', $constructionIdsCanMakePart);
+        }
+
+        return $query;
+    }
+
+    public function scopeFilterConstruction($query, $constructionId)
+    {
+        if ($constructionId) {
+            return $query->where('construction_id', $constructionId);
+        }
+
+        return $query;
+    }
+
+    public function scopeFilterDateRange($query, Carbon $start = null, Carbon $end = null)
+    {
+        if ($start && $end) {
+            return $query->whereDate('date', '>=', $start->toDateString())
+                            ->whereDate('date', '<=', $end->toDateString());
+        }
+
+        return $query;
+    }
 
     /**
      * Get all of the comments for the TempPart

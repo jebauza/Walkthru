@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use App\Models\Parte;
 use App\Models\Employee;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Construction extends Model
@@ -14,6 +16,19 @@ class Construction extends Model
     protected $table = 'obras';
 
     protected $primaryKey = 'identificador';
+
+    // Scope
+    public function scopeFilterByAuthEmployee($query, User $u = null)
+    {
+        $user = $u ?? auth()->user();
+        if ($user && $user->isAdministrator() == false) {
+            return $query->whereHas('employees.user', function (Builder $query1) use ($user){
+                $query1->where('id', $user->id);
+            });
+        }
+
+        return $query;
+    }
 
     /**
      * Get all of the comments for the Construction

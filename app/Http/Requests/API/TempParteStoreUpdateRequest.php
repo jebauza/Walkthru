@@ -3,6 +3,7 @@
 namespace App\Http\Requests\API;
 
 use App\Http\Requests\API\FormRequest;
+use App\Models\Construction;
 
 class TempParteStoreUpdateRequest extends FormRequest
 {
@@ -44,14 +45,48 @@ class TempParteStoreUpdateRequest extends FormRequest
         $tpart_id = $this->route('tpart_id') ?? null;
         return [
             'construction_id' => 'required|integer|exists:obras,identificador',
-            'construction_code' => 'nullable|string|exists:obras,identificador|max:191',
+            'construction_code' => 'nullable|string|exists:obras,codigo|max:191',
             'date' => 'required|date_format:Y-m-d H:i:s|before_or_equal:today',
             'employees' => 'required|array|min:1',
             'employees.*.id' => 'required|integer|exists:trabajadores,identificador',
-            'employees.*.code' => 'nullable|string|exists:trabajadores,codigo|max:191',
+            'employees.*.code' => 'nullable|string|max:191|exists:trabajadores,codigo',
             'employees.*.hours' => 'required|integer|min:0',
             'employees.*.comment' => 'nullable|string',
         ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            if(empty($validator->errors()->all())) {
+                $this->checkConstructionAndEmployees($validator);
+            }
+        });
+    }
+
+    //Solo se pueda enviar 1 SMS al mismo teléfono por minuto
+    public function checkConstructionAndEmployees($validator)
+    {
+        $construction = Construction::FilterByAuthEmployee()->find($this->construction_id);
+        
+        if (!$construction) {
+            $validator->errors()->add('construction_id', __("You do not have assigned permits in the parts of this construction."));
+            return;
+        }
+
+        $employees = $construction->employees;
+        foreach ($this->employees as $key => $e)
+        {
+            $emp = $employees->where('identificador', $e['id'])
+                                ->when(!empty($e['code']), function ($collection) use ($e){
+                                    return $collection->where('codigo', $e['code']);
+                                })
+                                ->first();
+
+            if (!$emp) {
+                $validator->errors()->add("employees.$key.id", __("The employee does not belong to construction or the employee code does not match that of the found employee."));
+            }
+        }
     }
 
     /**

@@ -25,6 +25,8 @@ class EmployeeController extends BaseController
      *      description="",
      *      security={{"api_key": {}}},
      *
+     *      @OA\Parameter(ref="#/components/parameters/constructionId"),
+     *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=true),
@@ -43,11 +45,20 @@ class EmployeeController extends BaseController
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $employees = Employee::orderBy('nombre')->orderBy('apellidos')->get();
+        $request->validate([
+           'constructionId' => 'required|integer|exists:obras,identificador'
+        ]);
+
+        $employees = Employee::filterByAuthEmployee()
+                            ->BelongsConstruction($request->constructionId)
+                            ->orderBy('nombre')
+                            ->orderBy('apellidos')
+                            ->get();
 
         return $this->sendResponse(null, EmployeeResource::collection($employees));
     }

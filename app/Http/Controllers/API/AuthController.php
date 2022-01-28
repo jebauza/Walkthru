@@ -73,9 +73,12 @@ class AuthController extends BaseController
      */
     public function sendSMS(AuthSendSMSRequest $request)
     {
+        $user = User::phone($request->phone)->first();
         $employee = Employee::phone($request->phone)->canMakePart()->first();
         if (!$employee) {
-            return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            if (!$user || $user->isAdministrator() == false) {
+                return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            }
         }
 
         try {
@@ -218,16 +221,16 @@ class AuthController extends BaseController
      *      description="Test login that does not send sms",
      *
      *      @OA\RequestBody(
-     *          @OA\JsonContent(
-     *              required={"phone", "code"},
-     *              @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
-     *          ),
      *          @OA\MediaType(
      *              mediaType="multipart/form-data",
      *              @OA\Schema(
      *                  required={"phone", "code"},
      *                  @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
      *              )
+     *          ),
+     *          @OA\JsonContent(
+     *              required={"phone", "code"},
+     *              @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
      *          ),
      *      ),
      *

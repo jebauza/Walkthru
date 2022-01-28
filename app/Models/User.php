@@ -68,7 +68,7 @@ class User extends Authenticatable
         if ($param) {
             $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
 
-            $query->whereHas('role', function (Builder $query1) {
+            return $query->whereHas('role', function (Builder $query1) {
                 $query1->whereIn('roles.id', [Role::ROLE_ADMINISTRATOR,Role::ROLE_TEAM_MANAGER]);
             })->where(function (Builder $query2) use ($phone){
                 return $query2->where('phone', $phone)
@@ -79,6 +79,8 @@ class User extends Authenticatable
                                 });
             });
         }
+
+        return $query;
     }
 
     public function scopePhone($query, $param)
@@ -86,8 +88,10 @@ class User extends Authenticatable
         if ($param) {
             $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
 
-            $query->where('phone', $phone);
+            return $query->where('phone', $phone);
         }
+
+        return $query;
     }
 
     /**

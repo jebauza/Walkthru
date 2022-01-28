@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\API;
 
+use Carbon\Carbon;
 use App\Models\Parte;
 use App\Models\TempPart;
 use Illuminate\Http\Request;
 use App\Http\Resources\PartResource;
-use App\Http\Resources\EmployeeResource;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Controllers\API\BaseController;
-use App\Http\Requests\API\ParteStoreRequest;
 use App\Http\Resources\ParteCollectionPaginateResource;
 
 /**
@@ -31,6 +30,14 @@ class ParteController extends BaseController
      *
      *      @OA\Parameter(ref="#/components/parameters/page"),
      *
+     *      @OA\RequestBody(required=true, description="",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="constructionId", type="integer", example=335, title="nullable|integer|exists:obras,identificador"),
+     *              @OA\Property(property="startDate", type="string", example="2015-09-01", title="nullable|required_with:endDate|date_format:Y-m-d"),
+     *              @OA\Property(property="endDate", type="string", example="2015-09-09", title="nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate"),
+     *          ),
+     *      ),
+     *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=true),
@@ -49,17 +56,37 @@ class ParteController extends BaseController
      *
      * @return \Illuminate\Http\Response
      */
-    public function paginate()
+    public function paginate(Request $request)
     {
-        $tpartes = TempPart::with('temp_pdetails','construction')->orderBy('date', 'DESC')->get();
-        $partes = Parte::with('detail_employees','construction')
-                        /* ->whereHas('detail_employees', function (Builder $query) {
-                            $query->wherePivot('hr_trabajador', '>', 0);
-                        }) */
+        $request->validate([
+            'constructionId' => 'nullable|integer|exists:obras,identificador',
+            'startDate' => 'nullable|required_with:endDate|date_format:Y-m-d',
+            'endDate' => 'nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate'
+        ]);
+
+        $start = $request->startDate ? Carbon::createFromFormat('Y-m-d', $request->startDate) : null;
+        $end = $request->endDate ? Carbon::createFromFormat('Y-m-d', $request->endDate) : null;
+
+        $limit = ini_get('memory_limit');
+        ini_set('memory_limit', '-1');
+
+        $tpartes = TempPart::filterByAuthEmployee()
+                            ->filterConstruction($request->constructionId)
+                            ->filterDateRange($start, $end)
+                            ->with('temp_pdetails','construction')
+                            ->orderBy('date', 'DESC')
+                            ->get();
+
+        $partes = Parte::filterByAuthEmployee()
+                        ->filterConstruction($request->constructionId)
+                        ->filterDateRange($start, $end)
+                        ->with('detail_employees','construction')
                         ->orderBy('fecha', 'DESC')
                         ->get();
 
+
         $respPaginate = $tpartes->concat($partes)->paginate();
+        ini_set('memory_limit', $limit);
 
         return $this->sendResponse(null, new ParteCollectionPaginateResource($respPaginate), 200);
     }
@@ -109,7 +136,7 @@ class ParteController extends BaseController
      */
     public function show($partId)
     {
-        $part = Parte::with('detail_employees','construction')->find($partId);
+        $part = Parte::filterByAuthEmployee()->with('detail_employees','construction')->find($partId);
         if (!$part) {
             return $this->sendError(__('Not Found.'), null, 404);
         }

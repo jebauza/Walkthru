@@ -33,15 +33,43 @@ class Employee extends Model
             $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
             $phoneConvert = str_replace(" ", "", PhoneNumber::make($phone)->formatNational()); //622964587
 
-            $query->where('telefono', 'like', "%$phoneConvert%")
+            return $query->where('telefono', 'like', "%$phoneConvert%")
                     ->orWhere('telefono1', 'like', "%$phoneConvert%");
 
         }
+
+        return $query;
     }
 
     public function scopeCanMakePart($query)
     {
-        $query->has('constructionsCanMakePart', '>', 0);
+        return $query->has('constructionsCanMakePart', '>', 0);
+    }
+
+    public function scopeBelongsConstruction($query, $constructionId)
+    {
+        if ($constructionId) {
+            return $query->whereHas('constructions', function (Builder $query1) use ($constructionId){
+                $query1->where('obras.identificador', $constructionId);
+            });
+        }
+
+        return $query;
+    }
+
+    public function scopeFilterByAuthEmployee($query, User $u = null)
+    {
+        $user = $u ?? auth()->user();
+        if ($user && $user->isAdministrator() == false) {
+            $employee = $user->employee;
+            $constructionIdsCanMakePart = $employee->constructionsCanMakePart->pluck('identificador');
+
+            return $query->whereHas('constructions', function (Builder $query1) use ($constructionIdsCanMakePart){
+                $query1->whereIn('obras.identificador', $constructionIdsCanMakePart);
+            });
+        }
+
+        return $query;
     }
 
     /**
@@ -51,7 +79,7 @@ class Employee extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class, 'trabajador_id', 'identificador');
+        return $this->belongsTo(User::class, 'identificador', 'trabajador_id');
     }
 
     /**

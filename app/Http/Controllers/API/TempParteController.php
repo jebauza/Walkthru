@@ -123,7 +123,7 @@ class TempParteController extends BaseController
      */
     public function show($tpartId)
     {
-        $tpart = TempPart::with('temp_pdetails','construction')->find($tpartId);
+        $tpart = TempPart::filterByAuthEmployee()->with('temp_pdetails','construction')->find($tpartId);
         if (!$tpart) {
             return $this->sendError(__('Not Found.'), null, 404);
         }
@@ -170,7 +170,7 @@ class TempParteController extends BaseController
      */
     public function update(TempParteStoreUpdateRequest $request, $tpartId)
     {
-        $tpart = TempPart::find($tpartId);
+        $tpart = TempPart::filterByAuthEmployee()->find($tpartId);
         if (!$tpart) {
             return $this->sendError(__('Not Found.'), null, 404);
         }
@@ -188,7 +188,7 @@ class TempParteController extends BaseController
             if ($tpart->save()) {
                 foreach ($request->employees as $key => $e) {
                     $newTempPDetail = TempPDetail::create([
-                            'tpartId' => $tpart->id,
+                            'tpart_id' => $tpart->id,
                             'employee_id' => $e['id'],
                             'employee_code' => $e['code'] ?? null,
                             'hours' => $e['hours'] . ":00:00",
@@ -240,7 +240,7 @@ class TempParteController extends BaseController
      */
     public function destroy($tpartId)
     {
-        $tpart = TempPart::find($tpartId);
+        $tpart = TempPart::filterByAuthEmployee()->find($tpartId);
         if (!$tpart) {
             return $this->sendError(__('Not Found.'), null, 404);
         }
