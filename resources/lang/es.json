@@ -15,5 +15,6 @@
     "The item has been edited successfully.": "El elemento ha sido editado con éxito.",
     "The item has been successfully removed.": "El elemento ha sido eliminado con éxito.",
     "You do not have assigned permits in the parts of this construction.": "No tienes permisos asignados en los partes de esta obra.",
-    "The employee does not belong to construction or the employee code does not match that of the found employee.": "El empleado no pertenece a la obra o el código de empleado no coincide con el del empleado encontrado."
+    "The employee does not belong to construction or the employee code does not match that of the found employee.": "El empleado no pertenece a la obra o el código de empleado no coincide con el del empleado encontrado.",
+    "Session has been closed successfully.": "Se ha cerrado sesión con exito."
 }
