@@ -40,4 +40,6 @@ return [
             'phone' => '654568598',
         ],
     ],
+
+    'path_temp_foldre' => '/temp_folder'
 ];

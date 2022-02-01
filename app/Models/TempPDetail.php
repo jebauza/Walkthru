@@ -23,4 +23,14 @@ class TempPDetail extends Model
     {
         return $this->belongsTo(TempPart::class, 'tpart_id', 'id');
     }
+
+    /**
+     * Get the user that owns the TempPDetail
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'employee_id', 'identificador');
+    }
 }

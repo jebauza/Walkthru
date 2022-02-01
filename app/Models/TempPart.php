@@ -38,6 +38,15 @@ class TempPart extends Model
         return $query;
     }
 
+    public function scopeFilterConstructions($query, $constructionIds = null)
+    {
+        if (is_array($constructionIds)) {
+            return $query->whereIn('construction_id', $constructionIds);
+        }
+
+        return $query;
+    }
+
     public function scopeFilterDateRange($query, Carbon $start = null, Carbon $end = null)
     {
         if ($start && $end) {

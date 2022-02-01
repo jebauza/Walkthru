@@ -68,13 +68,14 @@ class TempParteStoreUpdateRequest extends FormRequest
     public function checkConstructionAndEmployees($validator)
     {
         $construction = Construction::FilterByAuthEmployee()->find($this->construction_id);
-        
+
         if (!$construction) {
             $validator->errors()->add('construction_id', __("You do not have assigned permits in the parts of this construction."));
             return;
         }
 
         $employees = $construction->employees;
+        $duplicatesIdEmployees = (collect($this->employees))->duplicates('id')->values();
         foreach ($this->employees as $key => $e)
         {
             $emp = $employees->where('identificador', $e['id'])
@@ -85,6 +86,14 @@ class TempParteStoreUpdateRequest extends FormRequest
 
             if (!$emp) {
                 $validator->errors()->add("employees.$key.id", __("The employee does not belong to construction or the employee code does not match that of the found employee."));
+            } else {
+                $isDuplicate = $duplicatesIdEmployees->first(function ($id, $key) use ($e){
+                                                            return $e['id'] === $id;
+                                                        });
+                                                        
+                if ($isDuplicate) {
+                    $validator->errors()->add("employees.$key.id", __("The employee is repeated in the part."));
+                }
             }
         }
     }

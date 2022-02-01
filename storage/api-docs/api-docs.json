@@ -590,32 +590,7 @@
                     }
                 ],
                 "requestBody": {
-                    "description": "",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "constructionId": {
-                                        "title": "nullable|integer|exists:obras,identificador",
-                                        "type": "integer",
-                                        "example": 335
-                                    },
-                                    "startDate": {
-                                        "title": "nullable|required_with:endDate|date_format:Y-m-d",
-                                        "type": "string",
-                                        "example": "2015-09-01"
-                                    },
-                                    "endDate": {
-                                        "title": "nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate",
-                                        "type": "string",
-                                        "example": "2015-09-09"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
+                    "$ref": "#/components/requestBodies/paginate_parts_request"
                 },
                 "responses": {
                     "200": {
@@ -642,6 +617,9 @@
                     },
                     "401": {
                         "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/paginate_parts_response_422"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
@@ -695,6 +673,54 @@
                     },
                     "404": {
                         "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/send-email/partes/full": {
+            "get": {
+                "tags": [
+                    "Send-Email"
+                ],
+                "summary": "Sending complete parts of a manager by email",
+                "description": "",
+                "operationId": "/send-email/partes/full",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/send_email_full_parts_request"
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The mail has been sent successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/send_email_full_parts_response_422"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
@@ -1415,6 +1441,145 @@
                     }
                 }
             },
+            "paginate_parts_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "constructionId": {
+                                    "title": "nullable|integer|exists:obras,identificador",
+                                    "type": "integer",
+                                    "example": 507
+                                },
+                                "startDate": {
+                                    "title": "nullable|required_with:endDate|date_format:Y-m-d",
+                                    "type": "string",
+                                    "example": "2015-09-01"
+                                },
+                                "endDate": {
+                                    "title": "nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate",
+                                    "type": "string",
+                                    "example": "2015-09-09"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "paginate_parts_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "constructionId": {
+                                            "example": [
+                                                "El campo constructionId es obligatorio."
+                                            ]
+                                        },
+                                        "startDate": {
+                                            "example": [
+                                                "fecha de inicio no corresponde al formato Y-m-d."
+                                            ]
+                                        },
+                                        "endDate": {
+                                            "example": [
+                                                "fecha final debe ser una fecha posterior o igual a fecha de inicio."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "send_email_full_parts_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "email",
+                                "startDate",
+                                "endDate"
+                            ],
+                            "properties": {
+                                "email": {
+                                    "title": "required|email",
+                                    "type": "string",
+                                    "example": "alberto@bayseco.es"
+                                },
+                                "startDate": {
+                                    "title": "required|date_format:Y-m-d",
+                                    "type": "string",
+                                    "example": "2015-09-01"
+                                },
+                                "endDate": {
+                                    "title": "required|date_format:Y-m-d|after_or_equal:startDate",
+                                    "type": "string",
+                                    "example": "2015-09-09"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "send_email_full_parts_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "email": {
+                                            "example": [
+                                                "El campo correo electrónico es obligatorio."
+                                            ]
+                                        },
+                                        "startDate": {
+                                            "example": [
+                                                "El campo fecha de inicio es obligatorio."
+                                            ]
+                                        },
+                                        "endDate": {
+                                            "example": [
+                                                "El campo fecha final es obligatorio."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
             "temp_parte_store_update_request": {
                 "required": true,
                 "content": {
@@ -1577,6 +1742,10 @@
         {
             "name": "Part",
             "description": "API Endpoints of Part"
+        },
+        {
+            "name": "Send-Email",
+            "description": "API Endpoints of Send-Email"
         }
     ],
     "externalDocs": {

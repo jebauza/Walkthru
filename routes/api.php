@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\ParteController;
 use App\Http\Controllers\API\EmployeeController;
+use App\Http\Controllers\API\SendEmailController;
 use App\Http\Controllers\API\TempParteController;
 use App\Http\Controllers\API\ConstructionController;
 
@@ -18,10 +19,6 @@ use App\Http\Controllers\API\ConstructionController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-
-/* Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-}); */
 
 
 Route::name('api.')->group(function () {
@@ -49,6 +46,7 @@ Route::name('api.')->group(function () {
         Route::prefix('partes')->name('partes.')->group(function () {
             Route::get('/paginate', [ParteController::class, 'paginate'])->name('paginate');
             Route::get('/{partId}/show', [ParteController::class, 'show'])->name('show');
+            Route::get('/send-email/full', [ParteController::class, 'sendEmailFull'])->name('send-email.full');
 
             Route::prefix('temporary')->name('temporary.')->group(function () {
                 Route::post('/store', [TempParteController::class, 'store'])->name('store');
@@ -56,6 +54,10 @@ Route::name('api.')->group(function () {
                 Route::get('/{tpartId}/delete', [TempParteController::class, 'destroy'])->name('destroy');
                 Route::get('/{tpartId}/show', [TempParteController::class, 'show'])->name('show');
             });
+        });
+
+        Route::prefix('send-email')->name('send-email.')->group(function () {
+            Route::get('/parts/full', [SendEmailController::class, 'partsFull'])->name('partsFull');
         });
     });
 });

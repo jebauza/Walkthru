@@ -30,6 +30,7 @@ class DeployCommand extends Command
         Artisan::call('route:clear');
         Artisan::call('clear-compiled');
         //Artisan::call('queue:restart');
+        //Artisan::call('delete:temp_files');
 
         /* Artisan::call('migrate:refresh');
         Artisan::call('launch:import'); */

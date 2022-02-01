@@ -21,6 +21,12 @@ class isValidEmployee
         $employee = $userAuth->employee;
 
         if ($userAuth->isAdministrator() || ($employee && $employee->canMakePart())) {
+
+            if ($employee && $employee->fullName != $userAuth->name) {
+                $userAuth->name = $employee->fullName;
+                $userAuth->save();
+            }
+            
             return $next($request);
         }
 
