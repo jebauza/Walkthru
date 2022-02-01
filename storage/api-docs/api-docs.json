@@ -531,11 +531,6 @@
                 "summary": "Get all Employee",
                 "description": "",
                 "operationId": "/employees",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/constructionId"
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "OK",

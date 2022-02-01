@@ -46,7 +46,7 @@ class Employee extends Model
         return $query->has('constructionsCanMakePart', '>', 0);
     }
 
-    public function scopeBelongsConstruction($query, $constructionId)
+    /* public function scopeBelongsConstruction($query, $constructionId)
     {
         if ($constructionId) {
             return $query->whereHas('constructions', function (Builder $query1) use ($constructionId){
@@ -55,9 +55,9 @@ class Employee extends Model
         }
 
         return $query;
-    }
+    } */
 
-    public function scopeFilterByAuthEmployee($query, User $u = null)
+    /* public function scopeFilterByAuthEmployee($query, User $u = null)
     {
         $user = $u ?? auth()->user();
         if ($user && $user->isAdministrator() == false) {
@@ -70,7 +70,7 @@ class Employee extends Model
         }
 
         return $query;
-    }
+    } */
 
     /**
      * Get the user that owns the Employee
