@@ -7,8 +7,10 @@ use App\Models\Parte;
 use App\Models\TempPart;
 use Illuminate\Http\Request;
 use App\Http\Resources\PartResource;
-use Illuminate\Database\Eloquent\Builder;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\Part\FullPartsExport;
 use App\Http\Controllers\API\BaseController;
+use App\Http\Requests\API\PaginatePartsRequest;
 use App\Http\Resources\ParteCollectionPaginateResource;
 
 /**
@@ -30,13 +32,7 @@ class ParteController extends BaseController
      *
      *      @OA\Parameter(ref="#/components/parameters/page"),
      *
-     *      @OA\RequestBody(required=true, description="",
-     *          @OA\JsonContent(
-     *              @OA\Property(property="constructionId", type="integer", example=335, title="nullable|integer|exists:obras,identificador"),
-     *              @OA\Property(property="startDate", type="string", example="2015-09-01", title="nullable|required_with:endDate|date_format:Y-m-d"),
-     *              @OA\Property(property="endDate", type="string", example="2015-09-09", title="nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate"),
-     *          ),
-     *      ),
+     *      @OA\RequestBody(ref="#/components/requestBodies/paginate_parts_request"),
      *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
@@ -48,6 +44,8 @@ class ParteController extends BaseController
      *
      *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
      *
+     *      @OA\Response(response=422, ref="#/components/requestBodies/paginate_parts_response_422"),
+     *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
      * )
      */
@@ -56,16 +54,10 @@ class ParteController extends BaseController
      *
      * @return \Illuminate\Http\Response
      */
-    public function paginate(Request $request)
+    public function paginate(PaginatePartsRequest $request)
     {
-        $request->validate([
-            'constructionId' => 'nullable|integer|exists:obras,identificador',
-            'startDate' => 'nullable|required_with:endDate|date_format:Y-m-d',
-            'endDate' => 'nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate'
-        ]);
-
-        $start = $request->startDate ? Carbon::createFromFormat('Y-m-d', $request->startDate) : null;
-        $end = $request->endDate ? Carbon::createFromFormat('Y-m-d', $request->endDate) : null;
+        $start = $request->startDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->startDate . '00:00:00') : null;
+        $end = $request->endDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->endDate . '23:59:59') : null;
 
         $limit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
@@ -165,5 +157,10 @@ class ParteController extends BaseController
     public function destroy($id)
     {
         //
+    }
+
+    public function fullExport(Request $request)
+    {
+        return Excel::download(new FullPartsExport, 'full_parts.xlsx');
     }
 }

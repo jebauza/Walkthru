@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use App\Models\Employee;
 use App\Models\Construction;
+use App\Models\DetalleParte;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -50,6 +51,15 @@ class Parte extends Model
         return $query;
     }
 
+    public function scopeFilterConstructions($query, $constructionIds = null)
+    {
+        if (is_array($constructionIds)) {
+            return $query->whereIn('obra_id', $constructionIds);
+        }
+
+        return $query;
+    }
+
     /**
      * Get the user that owns the construction
      *
@@ -70,5 +80,15 @@ class Parte extends Model
         return $this->belongsToMany(Employee::class, 'detalleparte', 'parte_id', 'empleado_id')
                     ->withPivot('id', 'concepto','hr_cliente','hr_trabajador','medicion')
                     ->withTimestamps();
+    }
+
+    /**
+     * Get all of the comments for the TempPart
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function detalleParte()
+    {
+        return $this->hasMany(DetalleParte::class, 'parte_id', 'identificador');
     }
 }
