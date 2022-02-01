@@ -3,9 +3,7 @@
 namespace App\Mail\Part;
 
 use Carbon\Carbon;
-use App\Models\Parte;
 use App\Models\Employee;
-use App\Models\TempPart;
 use App\Models\TempPDetail;
 use App\Models\DetalleParte;
 use Illuminate\Bus\Queueable;
@@ -65,7 +63,7 @@ class FullPartMailable extends Mailable
 
         $concatDetails = $tpDetails->concat($pDetails);
 
-        $name = str_replace(" ", "_", $this->employee->fullName) . now()->format('d_m_Y_H_i_s_v') .'.csv';
+        $name = str_replace(" ", "_", $this->employee->fullName) . now()->format(' (d_m_Y_H_i_s_v)') .'.csv';
         $path = config('bayseco.path_temp_foldre') . "/email/$name";
 
         if (Excel::store(new FullPartsExport($concatDetails), $path, 'local', \Maatwebsite\Excel\Excel::CSV) && Storage::disk('local')->exists($path)) {

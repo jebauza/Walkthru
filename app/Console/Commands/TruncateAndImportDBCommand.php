@@ -121,16 +121,22 @@ class TruncateAndImportDBCommand extends Command
             DB::transaction(function () {
                 $obraTrabajadorInsert = collect([]);
                 $data = DB::connection('sqlite_old_database')->table('trabajadores')->whereNotNull('Obra')->get();
+                $obraWithManagerIds = [];
                 foreach ($data as $key => $value) {
                     $value = (array) $value;
-                    $obraTrabajadorInsert->push([
-                        'obra_id' => (int) $value['Obra'],
-                        'trabajador_id' => (int) $value['Identificador'],
-                        'can_part' => true,
 
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
+                    if (in_array((int) $value['Obra'], $obraWithManagerIds) == false) {
+                        $obraTrabajadorInsert->push([
+                            'obra_id' => (int) $value['Obra'],
+                            'trabajador_id' => (int) $value['Identificador'],
+                            'can_part' => true,
+
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+
+                        $obraWithManagerIds[] = (int) $value['Obra'];
+                    }
                 }
 
                 foreach ($obraTrabajadorInsert->chunk(1000) as $chunk) {

@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\API;
 
-use App\Http\Requests\API\FormRequest;
+use Carbon\Carbon;
+use App\Models\Employee;
 use App\Models\Construction;
+use App\Http\Requests\API\FormRequest;
 
 class TempParteStoreUpdateRequest extends FormRequest
 {
@@ -42,11 +44,13 @@ class TempParteStoreUpdateRequest extends FormRequest
      */
     public function rules()
     {
+        $tomorrow = Carbon::tomorrow()->toDateString();
         $tpart_id = $this->route('tpart_id') ?? null;
+        
         return [
             'construction_id' => 'required|integer|exists:obras,identificador',
             'construction_code' => 'nullable|string|exists:obras,codigo|max:191',
-            'date' => 'required|date_format:Y-m-d H:i:s|before_or_equal:today',
+            'date' => "required|date_format:Y-m-d H:i:s|before:$tomorrow",
             'employees' => 'required|array|min:1',
             'employees.*.id' => 'required|integer|exists:trabajadores,identificador',
             'employees.*.code' => 'nullable|string|max:191|exists:trabajadores,codigo',
@@ -74,7 +78,7 @@ class TempParteStoreUpdateRequest extends FormRequest
             return;
         }
 
-        $employees = $construction->employees;
+        $employees = Employee::all();
         $duplicatesIdEmployees = (collect($this->employees))->duplicates('id')->values();
         foreach ($this->employees as $key => $e)
         {
@@ -90,7 +94,7 @@ class TempParteStoreUpdateRequest extends FormRequest
                 $isDuplicate = $duplicatesIdEmployees->first(function ($id, $key) use ($e){
                                                             return $e['id'] === $id;
                                                         });
-                                                        
+
                 if ($isDuplicate) {
                     $validator->errors()->add("employees.$key.id", __("The employee is repeated in the part."));
                 }
