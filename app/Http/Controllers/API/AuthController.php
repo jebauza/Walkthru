@@ -324,7 +324,6 @@ class AuthController extends BaseController
         }
     }
 
-
     /**
      * @OA\Get(
      *      path="/auth/user",
@@ -358,5 +357,42 @@ class AuthController extends BaseController
         $user = $request->user();
 
         return $this->sendResponse(__('Authenticated user.'), new UserResource($user));
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/auth/logout",
+     *      operationId="/auth/logout",
+     *      tags={"Auth"},
+     *      summary="User Auth",
+     *      description="Logout user.",
+     *      security={{"api_key": {}}},
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="Session has been closed successfully."),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     * )
+     */
+    /**
+     * userAuth.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function logout(Request $request)
+    {
+        try {
+            $request->user()->currentAccessToken()->delete();
+            return $this->sendResponse(__('Session has been closed successfully.'), null);
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), null, 500);
+        }
     }
 }
