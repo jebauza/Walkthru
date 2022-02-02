@@ -24,11 +24,11 @@ class DeleteTempFilesCommand extends Command
     public function handle(): void
     {
         $deleteFiles = Storage::disk('local')->allFiles(config('bayseco.path_temp_foldre'));
-        foreach ($deleteFiles as $key => $pathFile) {
+        /* foreach ($deleteFiles as $key => $pathFile) {
             Storage::disk('local')->delete($pathFile);
-        }
+        } */
 
-        //Storage::disk('local')->deleteDirectory(config('bayseco.path_temp_foldre'));
+        Storage::disk('local')->deleteDirectory(config('bayseco.path_temp_foldre'));
 
         $this->info('Deleted all temporary files successfully');
     }
