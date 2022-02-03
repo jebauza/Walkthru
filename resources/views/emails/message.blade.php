@@ -1,7 +1,7 @@
 @component('mail::layout')
 {{-- Header --}}
 @slot('header')
-    @component('mail::header', ['url' => config('app.url')])
+    @component('mail::header', ['url' => 'https://bayseco.es/'])
         <img src="{{asset('img/logo-bayseco.png')}}" alt="{{config('app.name')}}" height="90" width="270">
     @endcomponent
 @endslot
