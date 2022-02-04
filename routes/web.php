@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\ParteController;
+use App\Http\Controllers\ExportTableController;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,4 +18,4 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('parts/export/full', [ParteController::class, 'fullExport'])->name('export.full');
+// Route::get('/export/table', [ExportTableController::class, 'tableCSV'])->name('tableCSV');

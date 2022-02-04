@@ -41,5 +41,6 @@ return [
         ],
     ],
 
-    'path_temp_foldre' => '/temp_folder'
+    'path_temp_foldre' => '/temp_folder',
+    'ftp_directory_app' => '/export/app',
 ];
