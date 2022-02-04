@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use App\Models\Parte;
 use App\Models\Employee;
+use App\Models\TempPart;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -44,6 +46,13 @@ class MyTest extends TestCase
 
         // dd($usersDB);
 
+        // $files = Storage::disk('ftp')->files(config('bayseco.ftp_directory_app'));
+
+        /* foreach ($files as $key => $fpath) {
+            Storage::disk('ftp')->delete($fpath);
+        } */
+        //Storage::disk('ftp')->delete($directories);*
+        // dd($files, Storage::disk('ftp')->files(config('bayseco.ftp_directory_app')));
 
         $response = $this->get('/');
 
