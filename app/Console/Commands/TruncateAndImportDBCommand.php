@@ -28,7 +28,7 @@ class TruncateAndImportDBCommand extends Command
         Artisan::call('config:clear');
 
         $limit = ini_get('memory_limit');
-        ini_set('memory_limit', '134217728');
+        ini_set('memory_limit', '-1');
 
         $this->truncate();
         $this->importObras();
