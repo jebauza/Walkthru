@@ -65,7 +65,7 @@ class FullPartsExport implements FromCollection, WithMapping, WithHeadings, Shou
 
             $employee ? $employee->codigo : null,
             $employee ? $employee->fullName : null,
-            $isParte ? (double) ($row->hr_trabajador ?? 0) : (int) ($row->hours ? date_format(date_create("2020-03-29 " . $row->hours), "G") : 0),
+            $isParte ? (double) ($row->hr_trabajador ?? 0) : $row->intHours,
             $isParte ? $row->concepto : $row->comment,
         ];
     }

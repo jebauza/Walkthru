@@ -41,10 +41,10 @@ class PartResource extends JsonResource
                     'id' => $p->employee_id,
                     'code' => $p->employee_code,
                     'name' => $employee ? $employee->fullName : null,
-                    'hours' => (int) ($p->hours ? date_format(date_create("2020-03-29 " . $p->hours), "G") : 0),
+                    'hours' => $p->intHours,
                     'comment' => $p->comment,
                 ];
-                $quantity_hours += (int) ($p->hours ? date_format(date_create("2020-03-29 " . $p->hours), "G") : 0);
+                $quantity_hours += $p->intHours;
             }
 
             $quantityEmployees++;

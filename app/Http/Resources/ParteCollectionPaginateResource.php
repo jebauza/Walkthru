@@ -31,8 +31,7 @@ class ParteCollectionPaginateResource extends ResourceCollection
                                 /* dd($hours); */
                                 return $hours;
                             }) : $item->temp_pdetails->sum(function ($e) {
-                                $hours = (int) ($e->hours ? date_format(date_create("2020-03-29 " . $e->hours), "G") : 0);
-                                return $hours;
+                                return $e->intHours;
                             });
 
                             return [

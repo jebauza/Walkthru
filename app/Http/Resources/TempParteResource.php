@@ -29,7 +29,7 @@ class TempParteResource extends JsonResource
                                     'id' => $item->employee_id,
                                     'name' => $empleyee ? $empleyee->fullName : null,
                                     'code' => $item->code,
-                                    'hours' => $item->hours ? (int) date_format(date_create("2020-03-29 " . $item->hours), "G") : null,
+                                    'hours' => $item->intHours,
                                     'comment' => $item->comment,
                                 ];
                             }),

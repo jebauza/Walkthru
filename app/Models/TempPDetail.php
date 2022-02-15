@@ -14,6 +14,13 @@ class TempPDetail extends Model
 
     protected $fillable = ['tpart_id','employee_id','employee_code','hours','comment'];
 
+    protected $appends = ['intHours'];
+
+    // Attributes
+    function getIntHoursAttribute()
+    {
+        return $this->hours ? intval(explode(':', $this->hours)[0]) : 0;
+    }
     /**
      * Get the user that owns the TempPDetail
      *
