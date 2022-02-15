@@ -302,7 +302,7 @@ class AuthController extends BaseController
             if($user->save())
             {
                 Auth::loginUsingId($user->id);
-                $user->tokens()->delete();
+                // $user->tokens()->delete();
                 $access_token = $user->createToken($user->phone)->plainTextToken;
 
                 $data = [
