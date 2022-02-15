@@ -60,7 +60,7 @@ class ParteController extends BaseController
         $end = $request->endDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->endDate . '23:59:59') : null;
 
         $limit = ini_get('memory_limit');
-        ini_set('memory_limit', '-1');
+        ini_set('memory_limit', '134217728');
 
         $tpartes = TempPart::filterByAuthEmployee()
                             ->filterConstruction($request->constructionId)
