@@ -41,7 +41,7 @@ class FullPartMailable extends Mailable
     public function build()
     {
         $limit = ini_get('memory_limit');
-        ini_set('memory_limit', '134217728');
+        ini_set('memory_limit', '500M');
 
         $constructionIds = $this->employee->constructionsCanMakePart->pluck('identificador')/* ->toArray() */;
 
