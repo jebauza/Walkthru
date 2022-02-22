@@ -15,13 +15,8 @@ class CreateObraTrabajadorTable extends Migration
     {
         Schema::create('obra_trabajador', function (Blueprint $table) {
             $table->id();
-
-            $table->unsignedBigInteger('obra_id');
-            $table->foreign('obra_id')->references('identificador')->on('obras')->delete('cascade');
-
-            $table->unsignedBigInteger('trabajador_id');
-            $table->foreign('trabajador_id')->references('identificador')->on('trabajadores')->delete('cascade');
-
+            $table->bigInteger('obra_id');
+            $table->bigInteger('trabajador_id');
             $table->boolean('can_part')->defaul(false);
 
             $table->timestamps();

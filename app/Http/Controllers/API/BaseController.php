@@ -199,4 +199,11 @@ class BaseController extends Controller
  *          @OA\Property(property="message", example="Internal Server Error")
  *      )
  * )
+ *
+ * @OA\RequestBody(request="response_503", description="Error: Service Unavailable",
+ *      @OA\JsonContent(
+ *          @OA\Property(property="success", example=false),
+ *          @OA\Property(property="message", example=""Service Unavailable")
+ *      )
+ * )
  */

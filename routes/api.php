@@ -21,20 +21,20 @@ use App\Http\Controllers\API\ConstructionController;
 */
 
 
-Route::name('api.')->group(function () {
+Route::name('api.')->middleware(['checkMaintenance'])->group(function () {
 
     Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/send-sms', [AuthController::class, 'sendSMS'])->name('sendSMS');
         Route::post('/login', [AuthController::class, 'login'])->name('login');
         Route::post('/login-test', [AuthController::class, 'loginTest'])->name('loginTest');
-        
-        Route::middleware(['auth:sanctum','isValidEmployee'])->group(function () {
+
+        Route::middleware(['auth:sanctum','checkValidEmployee'])->group(function () {
             Route::get('/user', [AuthController::class, 'userAuth'])->name('user');
             Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
         });
     });
 
-    Route::middleware(['auth:sanctum','isValidEmployee'])->group( function () {
+    Route::middleware(['auth:sanctum','checkValidEmployee'])->group( function () {
 
         Route::prefix('constructions')->name('constructions.')->group(function () {
             Route::get('/', [ConstructionController::class, 'index'])->name('index');
