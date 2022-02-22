@@ -6,7 +6,7 @@ use Closure;
 use App\Models\Employee;
 use Illuminate\Http\Request;
 
-class isValidEmployee
+class CheckValidEmployee
 {
     /**
      * Handle an incoming request.
@@ -26,7 +26,7 @@ class isValidEmployee
                 $userAuth->name = $employee->fullName;
                 $userAuth->save();
             }
-            
+
             return $next($request);
         }
 
@@ -35,7 +35,7 @@ class isValidEmployee
 
         return response()->json([
             'success' => false,
-            'message' => "Unauthenticated.",
+            'message' => __("Unauthenticated."),
         ], 401);
     }
 }

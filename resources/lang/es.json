@@ -19,5 +19,7 @@
     "The employee is repeated in the part.": "El empleado está repetido en el parte.",
     "The mail has been sent successfully.": "El correo se ha enviado con éxito.",
     "All rights reserved.": "Reservados todos los derechos.",
-    "Session has been closed successfully.": "Se ha cerrado sesión con exito."
+    "Session has been closed successfully.": "Se ha cerrado sesión con exito.",
+    "Service Unavailable": "Servicio no disponible",
+    "Unauthenticated.": "Sin autenticar."
 }
