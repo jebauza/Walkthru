@@ -22,14 +22,6 @@ class LoginRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
-    {
-        return [
-            'phone' => 'required|string|phone:ES,mobile',
-            'code' => 'required|string|min:6|max:6',
-        ];
-    }
-
     /**
      * @OA\RequestBody(required=true, request="login_request",
      *      @OA\JsonContent(
@@ -47,6 +39,13 @@ class LoginRequest extends FormRequest
      *      ),
      * )
      */
+    public function rules()
+    {
+        return [
+            'phone' => 'required|string|phone:ES,mobile',
+            'code' => 'required|string|min:6|max:6',
+        ];
+    }
 }
 
 

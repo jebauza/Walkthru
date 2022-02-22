@@ -6,7 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Mail\Part\FullPartMailable;
 use Illuminate\Support\Facades\Mail;
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\ApiController;
 use App\Http\Requests\API\SendFullPartsRequest;
 use App\Http\Requests\API\SendEmailFullPartsRequest;
 
@@ -16,8 +16,13 @@ use App\Http\Requests\API\SendEmailFullPartsRequest;
  *     description="API Endpoints of Send-Email"
  * )
  */
-class SendEmailController extends BaseController
+class SendEmailController extends ApiController
 {
+    /**
+     * Display the specified resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
     /**
      * @OA\Get(
      *      path="/send-email/partes/full",
@@ -41,12 +46,9 @@ class SendEmailController extends BaseController
      *      @OA\Response(response=422, ref="#/components/requestBodies/send_email_full_parts_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Display the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function partsFull(SendEmailFullPartsRequest $request)
     {

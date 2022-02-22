@@ -1,9 +1,8 @@
 <?php
-
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+
 
 /**
  * @OA\Info(
@@ -107,13 +106,30 @@ use Illuminate\Http\Request;
  *      )
  * )
  *
+ *
+ *
  */
-class BaseController extends Controller
+abstract class ApiController extends Controller
 {
     /**
      * success response method.
      *
      * @return \Illuminate\Http\Response
+     *
+     */
+    /**
+     * @OA\RequestBody(request="response_200", description="OK",
+     *      @OA\JsonContent(
+     *          @OA\Property(property="success", example=true),
+     *          @OA\Property(property="message", example="Server message")
+     *      )
+     * )
+     *
+     * @OA\RequestBody(request="response_201", description="Successful created",
+     *      @OA\JsonContent(
+     *          @OA\Property(property="message", example="Server message")
+     *      )
+     * )
      */
     public function sendResponse($message = null, $result = null, $code = 200)
     {
@@ -134,6 +150,48 @@ class BaseController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    /**
+     * @OA\RequestBody(request="response_400", description="Error: Bad Request",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", example=false),
+     *              @OA\Property(property="message", example="Solicitud Incorrecta")
+     *          )
+     * )
+     *
+     * @OA\RequestBody(request="response_401", description="Error: Unauthorized",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="message", example="Unauthenticated.")
+     *          )
+     * )
+     *
+     * @OA\RequestBody(request="response_403", description="Error: Forbidden",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", example=false),
+     *              @OA\Property(property="message", example="You do not have permissions for the requested resources")
+     *          )
+     * )
+     *
+     * @OA\RequestBody(request="response_404", description="Error: Not Found",
+     *      @OA\JsonContent(
+     *          @OA\Property(property="success", example=false),
+     *          @OA\Property(property="message", example="No Encontrado")
+     *      )
+     * )
+     *
+     * @OA\RequestBody(request="response_500", description="Error: Internal Server Error",
+     *      @OA\JsonContent(
+     *          @OA\Property(property="success", example=false),
+     *          @OA\Property(property="message", example="Internal Server Error")
+     *      )
+     * )
+     *
+     * @OA\RequestBody(request="response_503", description="Error: Service Unavailable",
+     *      @OA\JsonContent(
+     *          @OA\Property(property="success", example=false),
+     *          @OA\Property(property="message", example="Service Unavailable")
+     *      )
+     * )
+     */
     public function sendError($error, $errorMessages = [], $code = 404)
     {
     	$response = [
@@ -146,64 +204,6 @@ class BaseController extends Controller
             $response['data'] = $errorMessages;
         }
 
-
         return response()->json($response, $code);
     }
 }
-
-/**
- *
- * @OA\RequestBody(request="response_200", description="OK",
- *      @OA\JsonContent(
- *          @OA\Property(property="success", example=true),
- *          @OA\Property(property="message", example="Server message")
- *      )
- * )
- *
- * @OA\RequestBody(request="response_201", description="Successful created",
- *      @OA\JsonContent(
- *          @OA\Property(property="message", example="Server message")
- *      )
- * )
- *
- * @OA\RequestBody(request="response_400", description="Error: Bad Request",
- *          @OA\JsonContent(
- *              @OA\Property(property="success", example=false),
- *              @OA\Property(property="message", example="Solicitud Incorrecta")
- *          )
- * )
- *
- * @OA\RequestBody(request="response_401", description="Error: Unauthorized",
- *          @OA\JsonContent(
- *              @OA\Property(property="message", example="Unauthenticated.")
- *          )
- * )
- *
- * @OA\RequestBody(request="response_403", description="Error: Forbidden",
- *          @OA\JsonContent(
- *              @OA\Property(property="success", example=false),
- *              @OA\Property(property="message", example="You do not have permissions for the requested resources")
- *          )
- * )
- *
- * @OA\RequestBody(request="response_404", description="Error: Not Found",
- *      @OA\JsonContent(
- *          @OA\Property(property="success", example=false),
- *          @OA\Property(property="message", example="No Encontrado")
- *      )
- * )
- *
- * @OA\RequestBody(request="response_500", description="Error: Internal Server Error",
- *      @OA\JsonContent(
- *          @OA\Property(property="success", example=false),
- *          @OA\Property(property="message", example="Internal Server Error")
- *      )
- * )
- *
- * @OA\RequestBody(request="response_503", description="Error: Service Unavailable",
- *      @OA\JsonContent(
- *          @OA\Property(property="success", example=false),
- *          @OA\Property(property="message", example=""Service Unavailable")
- *      )
- * )
- */

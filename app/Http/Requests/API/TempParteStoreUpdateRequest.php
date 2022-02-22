@@ -20,6 +20,11 @@ class TempParteStoreUpdateRequest extends FormRequest
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    /**
      * @OA\RequestBody(required=true, request="temp_parte_store_update_request",
      *      @OA\JsonContent(
      *              required={"construction_id", "date", "employees"},
@@ -36,17 +41,31 @@ class TempParteStoreUpdateRequest extends FormRequest
      *              ),
      *      ),
      * )
-     */
-    /**
-     * Get the validation rules that apply to the request.
      *
-     * @return array
+     * @OA\RequestBody(request="temp_parte_store_update_response_422", description="Error: Unprocessable Entity",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=false),
+     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
+     *              @OA\Property(property="errors", description="these are the fields of the request",
+     *                  @OA\Property(property="construction_id", example={"El campo construction_id es obligatorio."}),
+     *                  @OA\Property(property="construction_code", example={"El campo construction_code es inválido."}),
+     *                  @OA\Property(property="date", example={"fecha debe ser una fecha anterior o igual a today."}),
+     *                  @OA\Property(property="employees", example={"El campo employees es obligatorio."}),
+     *                  @OA\Property(property="employees.0.id", example={"El campo id es obligatorio."}),
+     *                  @OA\Property(property="employees.1.id", example={"El campo id es obligatorio."}),
+     *                  @OA\Property(property="employees.2.code", example={"El campo code es inválido."}),
+     *                  @OA\Property(property="employees.2.hours", example={"El campo hours debe ser un número entero."}),
+     *                  @OA\Property(property="employees.3.hours", example={"El campo hours debe ser un número entero."}),
+     *                  @OA\Property(property="employees.3.comment", example={"El campo comment es inválido."}),
+     *              )
+     *          )
+     * )
      */
     public function rules()
     {
         $tomorrow = Carbon::tomorrow()->toDateString();
         $tpart_id = $this->route('tpart_id') ?? null;
-        
+
         return [
             'construction_id' => 'required|integer|exists:obras,identificador',
             'construction_code' => 'nullable|string|exists:obras,codigo|max:191',
@@ -102,26 +121,6 @@ class TempParteStoreUpdateRequest extends FormRequest
         }
     }
 
-    /**
-     * @OA\RequestBody(request="temp_parte_store_update_response_422", description="Error: Unprocessable Entity",
-     *          @OA\JsonContent(
-     *              @OA\Property(property="success", type="boolean", example=false),
-     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
-     *              @OA\Property(property="errors", description="these are the fields of the request",
-     *                  @OA\Property(property="construction_id", example={"El campo construction_id es obligatorio."}),
-     *                  @OA\Property(property="construction_code", example={"El campo construction_code es inválido."}),
-     *                  @OA\Property(property="date", example={"fecha debe ser una fecha anterior o igual a today."}),
-     *                  @OA\Property(property="employees", example={"El campo employees es obligatorio."}),
-     *                  @OA\Property(property="employees.0.id", example={"El campo id es obligatorio."}),
-     *                  @OA\Property(property="employees.1.id", example={"El campo id es obligatorio."}),
-     *                  @OA\Property(property="employees.2.code", example={"El campo code es inválido."}),
-     *                  @OA\Property(property="employees.2.hours", example={"El campo hours debe ser un número entero."}),
-     *                  @OA\Property(property="employees.3.hours", example={"El campo hours debe ser un número entero."}),
-     *                  @OA\Property(property="employees.3.comment", example={"El campo comment es inválido."}),
-     *              )
-     *          )
-     * )
-     */
 }
 
 

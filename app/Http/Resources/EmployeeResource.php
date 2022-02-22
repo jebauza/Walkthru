@@ -12,6 +12,15 @@ class EmployeeResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
+    /**
+     * @OA\Schema(
+     *      schema="EmployeeResource",
+     *      @OA\Property(property="id", type="integer", example=161),
+     *      @OA\Property(property="code", type="string", example="1074"),
+     *      @OA\Property(property="name", type="string", example="ALVARO"),
+     *      @OA\Property(property="lastname", type="string", example="SOLARO PRINZO"),
+     * )
+     */
     public function toArray($request)
     {
         return [
@@ -21,15 +30,4 @@ class EmployeeResource extends JsonResource
             'lastname' => $this->apellidos,
         ];
     }
-
-    /**
-     *
-     * @OA\Schema(
-     *      schema="EmployeeResource",
-     *      @OA\Property(property="id", type="integer", example=161),
-     *      @OA\Property(property="code", type="string", example="1074"),
-     *      @OA\Property(property="name", type="string", example="ALVARO"),
-     *      @OA\Property(property="lastname", type="string", example="SOLARO PRINZO"),
-     * )
-     */
 }

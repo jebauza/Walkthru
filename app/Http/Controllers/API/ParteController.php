@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Resources\PartResource;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Part\FullPartsExport;
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\ApiController;
 use App\Http\Requests\API\PaginatePartsRequest;
 use App\Http\Resources\ParteCollectionPaginateResource;
 
@@ -19,8 +19,13 @@ use App\Http\Resources\ParteCollectionPaginateResource;
  *     description="API Endpoints of Part"
  * )
  */
-class ParteController extends BaseController
+class ParteController extends ApiController
 {
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
     /**
      * @OA\Get(
      *      path="/partes/paginate",
@@ -47,12 +52,9 @@ class ParteController extends BaseController
      *      @OA\Response(response=422, ref="#/components/requestBodies/paginate_parts_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function paginate(PaginatePartsRequest $request)
     {
@@ -84,16 +86,11 @@ class ParteController extends BaseController
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display the specified resource.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $partId
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
-    {
-
-    }
-
     /**
      * @OA\Get(
      *      path="/partes/{partId}/show",
@@ -118,13 +115,9 @@ class ParteController extends BaseController
      *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Display the specified resource.
      *
-     * @param  int  $partId
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function show($partId)
     {
@@ -136,31 +129,8 @@ class ParteController extends BaseController
         return $this->sendResponse(null, new PartResource($part), 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
-
     public function fullExport(Request $request)
     {
-        return Excel::download(new FullPartsExport, 'full_parts.xlsx');
+        //return Excel::download(new FullPartsExport, 'full_parts.xlsx');
     }
 }

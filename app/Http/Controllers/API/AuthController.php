@@ -13,8 +13,8 @@ use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\API\LoginRequest;
+use App\Http\Controllers\API\ApiController;
 use Propaganistas\LaravelPhone\PhoneNumber;
-use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\AuthSendSMSRequest;
 
 /**
@@ -23,8 +23,14 @@ use App\Http\Requests\API\AuthSendSMSRequest;
  *     description="API Endpoints of Auth"
  * )
  */
-class AuthController extends BaseController
+class AuthController extends ApiController
 {
+    /**
+     * Send verification SMS.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     /**
      * @OA\Post(
      *      path="/auth/send-sms",
@@ -63,13 +69,9 @@ class AuthController extends BaseController
      *      ),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Send verification SMS.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function sendSMS(AuthSendSMSRequest $request)
     {
@@ -110,6 +112,12 @@ class AuthController extends BaseController
     }
 
     /**
+     * Login.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
      * @OA\Post(
      *      path="/auth/login",
      *      operationId="/auth/login",
@@ -145,13 +153,9 @@ class AuthController extends BaseController
      *      ),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Login.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function login(LoginRequest $request)
     {
@@ -213,6 +217,12 @@ class AuthController extends BaseController
     }
 
     /**
+     * Login.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
      * @OA\Post(
      *      path="/auth/login-test",
      *      operationId="/auth/login-test",
@@ -259,13 +269,9 @@ class AuthController extends BaseController
      *      ),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Login.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function loginTest(Request $request)
     {
@@ -325,6 +331,12 @@ class AuthController extends BaseController
     }
 
     /**
+     * userAuth.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
      * @OA\Get(
      *      path="/auth/user",
      *      operationId="/auth/user",
@@ -344,13 +356,9 @@ class AuthController extends BaseController
      *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * userAuth.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function userAuth(Request $request)
     {
@@ -359,6 +367,12 @@ class AuthController extends BaseController
         return $this->sendResponse(__('Authenticated user.'), new UserResource($user));
     }
 
+    /**
+     * userAuth.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     /**
      * @OA\Get(
      *      path="/auth/logout",
@@ -378,13 +392,9 @@ class AuthController extends BaseController
      *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * userAuth.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function logout(Request $request)
     {

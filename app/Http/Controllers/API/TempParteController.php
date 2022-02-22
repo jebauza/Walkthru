@@ -8,22 +8,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Resources\PartResource;
 use App\Http\Resources\TempParteResource;
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\ApiController;
 use App\Http\Requests\API\TempParteStoreUpdateRequest;
 
 
-class TempParteController extends BaseController
+class TempParteController extends ApiController
 {
     /**
-     * Display a listing of the resource.
+     * Store a newly created resource in storage.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index()
-    {
-
-    }
-
     /**
      * @OA\Post(
      *      path="/partes/temporary/store",
@@ -48,13 +44,9 @@ class TempParteController extends BaseController
      *      @OA\Response(response=422, ref="#/components/requestBodies/temp_parte_store_update_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function store(TempParteStoreUpdateRequest $request)
     {
@@ -90,6 +82,12 @@ class TempParteController extends BaseController
     }
 
     /**
+     * Display the specified resource.
+     *
+     * @param  int  $tpartId
+     * @return \Illuminate\Http\Response
+     */
+    /**
      * @OA\Get(
      *      path="/partes/temporary/{tpartId}/show",
      *      operationId="/partes/temporary/{tpartId}/show",
@@ -113,13 +111,9 @@ class TempParteController extends BaseController
      *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Display the specified resource.
      *
-     * @param  int  $tpartId
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function show($tpartId)
     {
@@ -131,6 +125,13 @@ class TempParteController extends BaseController
         return $this->sendResponse(null, new PartResource($tpart), 200);
     }
 
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
     /**
      * @OA\Post(
      *      path="/partes/temporary/{tpartId}/update",
@@ -159,14 +160,9 @@ class TempParteController extends BaseController
      *      @OA\Response(response=422, ref="#/components/requestBodies/temp_parte_store_update_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function update(TempParteStoreUpdateRequest $request, $tpartId)
     {
@@ -207,6 +203,12 @@ class TempParteController extends BaseController
     }
 
     /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    /**
      * @OA\Get(
      *      path="/partes/temporary/{tpartId}/delete",
      *      operationId="/partes/temporary/{tpartId}/delete",
@@ -230,13 +232,9 @@ class TempParteController extends BaseController
      *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Remove the specified resource from storage.
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function destroy($tpartId)
     {

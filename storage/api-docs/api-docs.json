@@ -125,6 +125,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 }
             }
@@ -214,6 +217,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 }
             }
@@ -331,6 +337,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 }
             }
@@ -371,6 +380,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -413,6 +425,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -461,6 +476,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -514,6 +532,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -562,6 +583,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -618,6 +642,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -671,6 +698,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -719,6 +749,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -770,6 +803,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -823,6 +859,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -882,6 +921,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -935,6 +977,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -1044,7 +1089,8 @@
                                     "example": "MIGUEL ANGEL SORRENTINO REBULL"
                                 },
                                 "hours": {
-                                    "type": "double",
+                                    "type": "number",
+                                    "format": "double",
                                     "example": 5
                                 },
                                 "comment": {
@@ -1382,6 +1428,24 @@
                                 },
                                 "message": {
                                     "example": "Internal Server Error"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "response_503": {
+                "description": "Error: Service Unavailable",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Service Unavailable"
                                 }
                             },
                             "type": "object"

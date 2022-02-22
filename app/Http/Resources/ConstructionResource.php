@@ -12,6 +12,14 @@ class ConstructionResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
+    /**
+     * @OA\Schema(
+     *      schema="ConstructionResource",
+     *      @OA\Property(property="id", type="integer", example=161),
+     *      @OA\Property(property="code", type="string", example="F001"),
+     *      @OA\Property(property="name", type="string", example="TALENT CALLE JACINTO BENAVENTE PATERNA"),
+     * )
+     */
     public function toArray($request)
     {
         return [
@@ -20,14 +28,4 @@ class ConstructionResource extends JsonResource
             'name' => $this->descripcion,
         ];
     }
-
-    /**
-     *
-     * @OA\Schema(
-     *      schema="ConstructionResource",
-     *      @OA\Property(property="id", type="integer", example=161),
-     *      @OA\Property(property="code", type="string", example="F001"),
-     *      @OA\Property(property="name", type="string", example="TALENT CALLE JACINTO BENAVENTE PATERNA"),
-     * )
-     */
 }

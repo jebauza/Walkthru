@@ -6,7 +6,7 @@ use App\Models\Employee;
 use App\Models\Construction;
 use Illuminate\Http\Request;
 use App\Http\Resources\EmployeeResource;
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\ApiController;
 
 /**
  * @OA\Tag(
@@ -14,8 +14,14 @@ use App\Http\Controllers\API\BaseController;
  *     description="API Endpoints of Employee"
  * )
  */
-class EmployeeController extends BaseController
+class EmployeeController extends ApiController
 {
+    /**
+     * Display a listing of the resource.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
     /**
      * @OA\Get(
      *      path="/employees",
@@ -38,13 +44,9 @@ class EmployeeController extends BaseController
      *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Display a listing of the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function index(Request $request)
     {
@@ -53,50 +55,5 @@ class EmployeeController extends BaseController
                                 ->get();
 
         return $this->sendResponse(null, EmployeeResource::collection($employees));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

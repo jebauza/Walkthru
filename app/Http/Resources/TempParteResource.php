@@ -14,6 +14,25 @@ class TempParteResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
+    /**
+     * @OA\Schema(
+     *      schema="TempParteResource",
+     *      @OA\Property(property="id", type="integer", example=161),
+     *      @OA\Property(property="construction_id", type="integer", example=45),
+     *      @OA\Property(property="construction_code", type="string", example="F001", title="nullable"),
+     *      @OA\Property(property="construction_name", type="string", example="ACCIONA PALACIO DEL TEMPLE", title="nullable"),
+     *      @OA\Property(property="date", type="string", example="2022-01-04 10:00:00"),
+     *      @OA\Property(property="employees", type="array",
+     *          @OA\Items(
+     *              @OA\Property(property="id", type="integer", example=102),
+     *              @OA\Property(property="name", type="string", example="ROLANDO ROGER TORREBLANCA LOPEZ", title="nullable"),
+     *              @OA\Property(property="code", type="string", example="981", title="nullable"),
+     *              @OA\Property(property="hours", type="integer", example=8),
+     *              @OA\Property(property="comment", type="string", example="Buen trabajador", title="nullable"),
+     *          )
+     *      ),
+     * )
+     */
     public function toArray($request)
     {
         $construction = Construction::where('identificador', $this->construction_id)->first();
@@ -35,25 +54,4 @@ class TempParteResource extends JsonResource
                             }),
         ];
     }
-
-    /**
-     *
-     * @OA\Schema(
-     *      schema="TempParteResource",
-     *      @OA\Property(property="id", type="integer", example=161),
-     *      @OA\Property(property="construction_id", type="integer", example=45),
-     *      @OA\Property(property="construction_code", type="string", example="F001", title="nullable"),
-     *      @OA\Property(property="construction_name", type="string", example="ACCIONA PALACIO DEL TEMPLE", title="nullable"),
-     *      @OA\Property(property="date", type="string", example="2022-01-04 10:00:00"),
-     *      @OA\Property(property="employees", type="array",
-     *          @OA\Items(
-     *              @OA\Property(property="id", type="integer", example=102),
-     *              @OA\Property(property="name", type="string", example="ROLANDO ROGER TORREBLANCA LOPEZ", title="nullable"),
-     *              @OA\Property(property="code", type="string", example="981", title="nullable"),
-     *              @OA\Property(property="hours", type="integer", example=8),
-     *              @OA\Property(property="comment", type="string", example="Buen trabajador", title="nullable"),
-     *          )
-     *      ),
-     * )
-     */
 }

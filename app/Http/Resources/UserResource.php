@@ -12,16 +12,6 @@ class UserResource extends JsonResource
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
-    public function toArray($request)
-    {
-        return [
-            'id' => $this->id,
-            'employee_id' => $this->trabajador_id,
-            'name' => $this->name ?? $this->phone,
-            'phone' => $this->phone,
-        ];
-    }
-
     /**
      *
      * @OA\Schema(
@@ -32,4 +22,13 @@ class UserResource extends JsonResource
      *      @OA\Property(property="phone", type="string", example="+622587412"),
      * )
      */
+    public function toArray($request)
+    {
+        return [
+            'id' => $this->id,
+            'employee_id' => $this->trabajador_id,
+            'name' => $this->name ?? $this->phone,
+            'phone' => $this->phone,
+        ];
+    }
 }

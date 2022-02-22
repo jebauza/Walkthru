@@ -17,6 +17,11 @@ class SendEmailFullPartsRequest extends FormRequest
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    /**
      * @OA\RequestBody(required=true, request="send_email_full_parts_request",
      *      @OA\JsonContent(
      *          required={"email", "startDate", "endDate"},
@@ -25,22 +30,7 @@ class SendEmailFullPartsRequest extends FormRequest
      *          @OA\Property(property="endDate", type="string", example="2015-09-09", title="required|date_format:Y-m-d|after_or_equal:startDate"),
      *      ),
      * )
-     */
-    /**
-     * Get the validation rules that apply to the request.
      *
-     * @return array
-     */
-    public function rules()
-    {
-        return [
-            'email' => 'required|email',
-            'startDate' => 'required|date_format:Y-m-d',
-            'endDate' => 'required|date_format:Y-m-d|after_or_equal:startDate'
-        ];
-    }
-
-    /**
      * @OA\RequestBody(request="send_email_full_parts_response_422", description="Error: Unprocessable Entity",
      *      @OA\JsonContent(
      *          @OA\Property(property="success", type="boolean", example=false),
@@ -53,6 +43,14 @@ class SendEmailFullPartsRequest extends FormRequest
      *      )
      * )
      */
+    public function rules()
+    {
+        return [
+            'email' => 'required|email',
+            'startDate' => 'required|date_format:Y-m-d',
+            'endDate' => 'required|date_format:Y-m-d|after_or_equal:startDate'
+        ];
+    }
 }
 
 
