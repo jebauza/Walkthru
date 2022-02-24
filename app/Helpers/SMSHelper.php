@@ -40,7 +40,7 @@ class SMSHelper {
 
             return null;
         } catch (\Exception $e) {
-           Log::channel('sms')->debug('SMS failed ' . $e->getMessage());
+           Log::channel('smslog')->debug('SMS failed ' . $e->getMessage());
            return null;
         }
     }
