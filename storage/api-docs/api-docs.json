@@ -58,7 +58,7 @@
                                     "phone": {
                                         "type": "string",
                                         "format": "phone",
-                                        "example": "622787319"
+                                        "example": "636127427"
                                     },
                                     "device_uuid": {
                                         "type": "string",
@@ -244,7 +244,7 @@
                                     "phone": {
                                         "title": "required|string|phone:ES,mobile",
                                         "type": "string",
-                                        "example": "687097114"
+                                        "example": "636127427"
                                     }
                                 },
                                 "type": "object"
@@ -260,7 +260,7 @@
                                     "phone": {
                                         "title": "required|string|phone:ES,mobile",
                                         "type": "string",
-                                        "example": "687097114"
+                                        "example": "636127427"
                                     }
                                 },
                                 "type": "object"
@@ -711,7 +711,7 @@
             }
         },
         "/send-email/partes/full": {
-            "get": {
+            "post": {
                 "tags": [
                     "Send-Email"
                 ],
@@ -1466,7 +1466,7 @@
                                 "phone": {
                                     "title": "required|string|phone:ES,mobile",
                                     "type": "string",
-                                    "example": "622785142"
+                                    "example": "636127427"
                                 },
                                 "code": {
                                     "title": "required|string|min:6|max:6",
@@ -1487,7 +1487,7 @@
                                 "phone": {
                                     "title": "required|string|phone:ES,mobile",
                                     "type": "string",
-                                    "example": "622785142"
+                                    "example": "636127427"
                                 },
                                 "code": {
                                     "title": "required|string|min:6|max:6",

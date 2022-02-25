@@ -57,7 +57,7 @@ Route::name('api.')->middleware(['checkMaintenance'])->group(function () {
         });
 
         Route::prefix('send-email')->name('send-email.')->group(function () {
-            Route::get('/parts/full', [SendEmailController::class, 'partsFull'])->name('partsFull');
+            Route::post('/parts/full', [SendEmailController::class, 'partsFull'])->name('partsFull');
         });
     });
 });

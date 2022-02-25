@@ -24,7 +24,7 @@ class SendEmailController extends ApiController
      * @return \Illuminate\Http\Response
      */
     /**
-     * @OA\Get(
+     * @OA\Post(
      *      path="/send-email/partes/full",
      *      operationId="/send-email/partes/full",
      *      tags={"Send-Email"},

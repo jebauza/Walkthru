@@ -44,7 +44,7 @@ class AuthController extends ApiController
      *          description="",
      *          @OA\JsonContent(
      *              required={"phone"},
-     *              @OA\Property(property="phone", type="string", format="phone", example="622787319"),
+     *              @OA\Property(property="phone", type="string", format="phone", example="636127427"),
      *              @OA\Property(property="device_uuid", type="string", example="d96da92a-d82e-11eb-b8bc-0242ac130003"),
      *          ),
      *      ),
@@ -235,12 +235,12 @@ class AuthController extends ApiController
      *              mediaType="multipart/form-data",
      *              @OA\Schema(
      *                  required={"phone", "code"},
-     *                  @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
+     *                  @OA\Property(property="phone", type="string", example="636127427", title="required|string|phone:ES,mobile"),
      *              )
      *          ),
      *          @OA\JsonContent(
      *              required={"phone", "code"},
-     *              @OA\Property(property="phone", type="string", example="687097114", title="required|string|phone:ES,mobile"),
+     *              @OA\Property(property="phone", type="string", example="636127427", title="required|string|phone:ES,mobile"),
      *          ),
      *      ),
      *
