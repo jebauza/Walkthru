@@ -41,7 +41,7 @@ class FullPartMailable extends Mailable
     public function build()
     {
         $limit = ini_get('memory_limit');
-        ini_set('memory_limit', '500M');
+        ini_set('memory_limit', '-1');
 
         $constructionIds = $this->employee->constructionsCanMakePart->pluck('identificador')/* ->toArray() */;
 
@@ -63,11 +63,10 @@ class FullPartMailable extends Mailable
 
         $concatDetails = $tpDetails->concat($pDetails);
 
-        $name = str_replace(" ", "_", $this->employee->fullName) . now()->format(' (d_m_Y_H_i_s_v)') .'.csv';
+        $name = str_replace(" ", "_", $this->employee->fullName) . now()->format(' (d_m_Y_H_i_s_v)') .'.xlsx';
         $path = config('bayseco.path_temp_foldre') . "/email/$name";
 
-        if (Excel::store(new FullPartsExport($concatDetails), $path, 'local', \Maatwebsite\Excel\Excel::CSV) && Storage::disk('local')->exists($path)) {
-            ini_set('memory_limit', $limit);
+        if (Excel::store(new FullPartsExport($concatDetails), $path, 'local', \Maatwebsite\Excel\Excel::XLSX) && Storage::disk('local')->exists($path)) {
             return $this->subject("Partes de " . $this->employee->fullName . ".")
                         ->markdown('emails.parts.full', [
                                 'employee' => $this->employee,

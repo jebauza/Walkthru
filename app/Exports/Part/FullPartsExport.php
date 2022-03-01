@@ -75,16 +75,76 @@ class FullPartsExport implements FromCollection, WithMapping, WithHeadings, Shou
      */
     public function registerEvents(): array
     {
+        /* return [
+            AfterSheet::class => [self::class, 'afterSheet']
+        ]; */
+
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $event->sheet->getDelegate()
                                 ->getStyle('A1:W1')
                                 ->getFont()
                                 ->setBold(true);
-                                /* ->setSize(16)
-                                ->getColor()->setRGB('0000ff') */
+                                // ->setSize(16)
+                                // ->getColor()->setRGB('0000ff')
+
+                $colors = ['fff28462','ffefe341','ff41efe5','fff84f56','ff48efb5'];
+                $item = '';
+                $colorIndex = -1;
+
+                foreach ($this->partDetails as $key => $p)
+                {
+                    $isParte = $p instanceof DetalleParte;
+                    $parte = $isParte ? $p->parte : $p->temp_part;
+                    $construction = $parte ? $parte->construction : null;
+
+                    if ($construction)
+                    {
+                        if ($item != $construction->descripcion) {
+                            $item = $construction->descripcion;
+                            $colorIndex = $colorIndex+1 < count($colors) ? $colorIndex+1 : 0;
+                        }
+
+                        $styleArray = [
+                            'alignment' => [
+                                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                            ],
+                            'fill' => [
+                                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                                'color' => ['argb' => $colors[$colorIndex]]
+                            ],
+                            'borders' => [
+                                'allBorders' => [
+                                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                                    'color' => ['argb' => '000000'],
+                                ],
+                            ],
+                        ];
+
+                        $rowNumber = $key+2;
+                        $event->sheet->getDelegate()
+                                        ->getStyle("A$rowNumber:G$rowNumber")
+                                        ->applyFromArray($styleArray);
+                    }
+                }
 
             },
         ];
+    }
+
+    /**
+     * Method afterSheet
+     *
+     * @param AfterSheet $event [explicite description]
+     *
+     * @return void
+     */
+    public static function afterSheet(AfterSheet $event)
+    {
+        // Bold header
+        $event->sheet->getDelegate()
+                        ->getStyle('A1:W1')
+                        ->getFont()
+                        ->setBold(true);
     }
 }
