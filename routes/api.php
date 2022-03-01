@@ -61,9 +61,3 @@ Route::name('api.')->middleware(['checkMaintenance'])->group(function () {
         });
     });
 });
-
-
-
-
-
-
