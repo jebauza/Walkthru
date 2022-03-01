@@ -25,8 +25,8 @@ class SendEmailController extends ApiController
      */
     /**
      * @OA\Post(
-     *      path="/send-email/partes/full",
-     *      operationId="/send-email/partes/full",
+     *      path="/send-email/parts/full",
+     *      operationId="/send-email/parts/full",
      *      tags={"Send-Email"},
      *      summary="Sending complete parts of a manager by email",
      *      description="",

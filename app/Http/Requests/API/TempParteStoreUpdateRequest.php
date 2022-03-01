@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Employee;
 use App\Models\Construction;
 use App\Http\Requests\API\FormRequest;
+use App\Models\TempPart;
 
 class TempParteStoreUpdateRequest extends FormRequest
 {
@@ -64,7 +65,6 @@ class TempParteStoreUpdateRequest extends FormRequest
     public function rules()
     {
         $tomorrow = Carbon::tomorrow()->toDateString();
-        $tpart_id = $this->route('tpart_id') ?? null;
 
         return [
             'construction_id' => 'required|integer|exists:obras,identificador',
@@ -83,11 +83,18 @@ class TempParteStoreUpdateRequest extends FormRequest
         $validator->after(function ($validator) {
             if(empty($validator->errors()->all())) {
                 $this->checkConstructionAndEmployees($validator);
+                $this->checkExistTpartInDay($validator);
             }
         });
     }
 
-    //Solo se pueda enviar 1 SMS al mismo teléfono por minuto
+    /**
+     * Method checkConstructionAndEmployees
+     *
+     * @param $validator $validator [explicite description]
+     *
+     * @return void
+     */
     public function checkConstructionAndEmployees($validator)
     {
         $construction = Construction::FilterByAuthEmployee()->find($this->construction_id);
@@ -121,6 +128,28 @@ class TempParteStoreUpdateRequest extends FormRequest
         }
     }
 
+    /**
+     * Method checkExistTpartInDay
+     *
+     * @param $validator $validator [explicite description]
+     *
+     * @return void
+     */
+    public function checkExistTpartInDay($validator)
+    {
+        $tempPart = TempPart::withTrashed()
+                                ->where('construction_id', $this->construction_id)
+                                ->whereDate('date', Carbon::parse($this->date)->toDateString())
+                                ->first();
+
+        if ($tempPart) {
+            $tpartId = $this->route('tpartId') ? (int) $this->route('tpartId') : null;
+            // Store & Update
+            if (!$tpartId || ($tpartId && $tpartId != $tempPart->id)) {
+                $validator->errors()->add('date', __("There is already a part in this construction with the selected date."));
+            }
+        }
+    }
 }
 
 
