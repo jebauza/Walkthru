@@ -710,14 +710,14 @@
                 ]
             }
         },
-        "/send-email/partes/full": {
+        "/send-email/parts/full": {
             "post": {
                 "tags": [
                     "Send-Email"
                 ],
                 "summary": "Sending complete parts of a manager by email",
                 "description": "",
-                "operationId": "/send-email/partes/full",
+                "operationId": "/send-email/parts/full",
                 "requestBody": {
                     "$ref": "#/components/requestBodies/send_email_full_parts_request"
                 },

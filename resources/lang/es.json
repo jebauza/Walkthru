@@ -21,5 +21,6 @@
     "All rights reserved.": "Reservados todos los derechos.",
     "Session has been closed successfully.": "Se ha cerrado sesión con exito.",
     "Service Unavailable": "Servicio no disponible",
-    "Unauthenticated.": "Sin autenticar."
+    "Unauthenticated.": "Sin autenticar.",
+    "There is already a part in this construction with the selected date.": "Ya existe un parte en esta obra con la fecha seleccionada."
 }
