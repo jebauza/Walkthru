@@ -32,7 +32,7 @@ class DeployCommand extends Command
         //Artisan::call('queue:restart');
         Artisan::call('delete:temp_files');
 
-        Artisan::call('migrate:fresh');
+        // Artisan::call('migrate:fresh');
 
         $this->optimizeApp();
         $this->info('Scripts launched successfully');
