@@ -31,14 +31,6 @@ return [
             'email' => 'jebauza@bayseco.es',
             'phone' => '622783646',
         ],
-        [
-            'id' => 3,
-            'role_id' => 1,
-            'name' => 'Angel Hilario Cubel',
-            'password' => 'Qwe123456*asd',
-            'email' => 'Angel@bayseco.es',
-            'phone' => '654568598',
-        ],
     ],
 
     'path_temp_foldre' => '/temp_folder',
