@@ -62,7 +62,7 @@ class TempParteController extends ApiController
             $newTParte->date = $request->date;
             if ($newTParte->save()) {
                 foreach ($request->employees as $key => $e) {
-                    $new_pdetail = TempPDetail::create([
+                        $new_pdetail = TempPDetail::create([
                             'tpart_id' => $newTParte->id,
                             'employee_id' => $e['id'],
                             'employee_code' => $e['code'] ?? null,

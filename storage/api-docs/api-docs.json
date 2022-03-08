@@ -1661,7 +1661,7 @@
                                     "example": "U003"
                                 },
                                 "date": {
-                                    "title": "required|date_format:Y-m-d H:i:s|before_or_equal:today",
+                                    "title": "required|date_format:Y-m-d H:i:s|after_or_equal:$lastMonth|before:$tomorrow",
                                     "type": "string",
                                     "example": "2022-01-04 10:00:00"
                                 },
