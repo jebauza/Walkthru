@@ -31,7 +31,7 @@ class TempParteStoreUpdateRequest extends FormRequest
      *              required={"construction_id", "date", "employees"},
      *              @OA\Property(property="construction_id", type="integer", example=256, title="required|integer|exists:obras,identificador"),
      *              @OA\Property(property="construction_code", type="string", example="U003", title="nullable|string|exists:obras,identificador|max:191"),
-     *              @OA\Property(property="date", type="string", example="2022-01-04 10:00:00", title="required|date_format:Y-m-d H:i:s|before_or_equal:today"),
+     *              @OA\Property(property="date", type="string", example="2022-01-04 10:00:00", title="required|date_format:Y-m-d H:i:s|after_or_equal:$lastMonth|before:$tomorrow"),
      *              @OA\Property(property="employees", type="array", title="required|array|min:1",
      *                  @OA\Items(
      *                      @OA\Property(property="id", type="integer", example=102, title="required|integer|exists:trabajadores,identificador"),
@@ -65,11 +65,12 @@ class TempParteStoreUpdateRequest extends FormRequest
     public function rules()
     {
         $tomorrow = Carbon::tomorrow()->toDateString();
+        $lastMonth = Carbon::today()->subMonth()->toDateString();
 
         return [
             'construction_id' => 'required|integer|exists:obras,identificador',
             'construction_code' => 'nullable|string|exists:obras,codigo|max:191',
-            'date' => "required|date_format:Y-m-d H:i:s|before:$tomorrow",
+            'date' => "required|date_format:Y-m-d H:i:s|after_or_equal:$lastMonth|before:$tomorrow",
             'employees' => 'required|array|min:1',
             'employees.*.id' => 'required|integer|exists:trabajadores,identificador',
             'employees.*.code' => 'nullable|string|max:191|exists:trabajadores,codigo',
