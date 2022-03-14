@@ -1222,8 +1222,9 @@
                                     "example": "981"
                                 },
                                 "hours": {
-                                    "type": "integer",
-                                    "example": 8
+                                    "type": "number",
+                                    "format": "double",
+                                    "example": 8.5
                                 },
                                 "comment": {
                                     "title": "nullable",
@@ -1681,9 +1682,10 @@
                                                 "example": "981"
                                             },
                                             "hours": {
-                                                "title": "required|integer|min:0",
-                                                "type": "integer",
-                                                "example": 8
+                                                "title": "required|numeric|min:0",
+                                                "type": "number",
+                                                "format": "double",
+                                                "example": 6.5
                                             },
                                             "comment": {
                                                 "title": "nullable|string",
@@ -1753,12 +1755,12 @@
                                         },
                                         "employees.2.hours": {
                                             "example": [
-                                                "El campo hours debe ser un número entero."
+                                                "El campo hours debe ser un número."
                                             ]
                                         },
                                         "employees.3.hours": {
                                             "example": [
-                                                "El campo hours debe ser un número entero."
+                                                "El campo hours debe ser un número."
                                             ]
                                         },
                                         "employees.3.comment": {

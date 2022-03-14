@@ -62,12 +62,15 @@ class TempParteController extends ApiController
             $newTParte->date = $request->date;
             if ($newTParte->save()) {
                 foreach ($request->employees as $key => $e) {
-                        $new_pdetail = TempPDetail::create([
-                            'tpart_id' => $newTParte->id,
-                            'employee_id' => $e['id'],
-                            'employee_code' => $e['code'] ?? null,
-                            'hours' => $e['hours'] . ":00:00",
-                            'comment' => $e['comment'] ?? null,
+                    $stringHours = (string) $e['hours'];
+                    $hours = (int) $e['hours'];
+                    $minutes = strripos($stringHours, '.') != false ? ($stringHours[strlen($stringHours)-1] == '5' ? "30" : "00")  : "00";
+                    $new_pdetail = TempPDetail::create([
+                        'tpart_id' => $newTParte->id,
+                        'employee_id' => $e['id'],
+                        'employee_code' => $e['code'] ?? null,
+                        'hours' => "$hours:$minutes:00",
+                        'comment' => $e['comment'] ?? null,
                     ]);
                 }
             }
@@ -183,11 +186,14 @@ class TempParteController extends ApiController
             $tpart->date = $request->date;
             if ($tpart->save()) {
                 foreach ($request->employees as $key => $e) {
+                    $stringHours = (string) $e['hours'];
+                    $hours = (int) $e['hours'];
+                    $minutes = strripos($stringHours, '.') != false ? ($stringHours[strlen($stringHours)-1] == '5' ? "30" : "00")  : "00";
                     $newTempPDetail = TempPDetail::create([
                             'tpart_id' => $tpart->id,
                             'employee_id' => $e['id'],
                             'employee_code' => $e['code'] ?? null,
-                            'hours' => $e['hours'] . ":00:00",
+                            'hours' => "$hours:$minutes:00",
                             'comment' => $e['comment'] ?? null,
                     ]);
                 }

@@ -55,7 +55,7 @@ class ParteCollectionPaginateResource extends ResourceCollection
                                 /* dd($hours); */
                                 return $hours;
                             }) : $item->temp_pdetails->sum(function ($e) {
-                                return $e->intHours;
+                                return $e->floatHours;
                             });
 
                             return [

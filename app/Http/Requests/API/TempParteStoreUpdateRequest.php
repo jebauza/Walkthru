@@ -36,7 +36,7 @@ class TempParteStoreUpdateRequest extends FormRequest
      *                  @OA\Items(
      *                      @OA\Property(property="id", type="integer", example=102, title="required|integer|exists:trabajadores,identificador"),
      *                      @OA\Property(property="code", type="string", example="981", title="nullable|string|exists:trabajadores,codigo|max:191"),
-     *                      @OA\Property(property="hours", type="integer", example=8, title="required|integer|min:0"),
+     *                      @OA\Property(property="hours", type="double", example=6.5, title="required|numeric|min:0"),
      *                      @OA\Property(property="comment", type="string", example="Buen trabajador", title="nullable|string"),
      *                  )
      *              ),
@@ -55,8 +55,8 @@ class TempParteStoreUpdateRequest extends FormRequest
      *                  @OA\Property(property="employees.0.id", example={"El campo id es obligatorio."}),
      *                  @OA\Property(property="employees.1.id", example={"El campo id es obligatorio."}),
      *                  @OA\Property(property="employees.2.code", example={"El campo code es inválido."}),
-     *                  @OA\Property(property="employees.2.hours", example={"El campo hours debe ser un número entero."}),
-     *                  @OA\Property(property="employees.3.hours", example={"El campo hours debe ser un número entero."}),
+     *                  @OA\Property(property="employees.2.hours", example={"El campo hours debe ser un número."}),
+     *                  @OA\Property(property="employees.3.hours", example={"El campo hours debe ser un número."}),
      *                  @OA\Property(property="employees.3.comment", example={"El campo comment es inválido."}),
      *              )
      *          )
@@ -74,7 +74,7 @@ class TempParteStoreUpdateRequest extends FormRequest
             'employees' => 'required|array|min:1',
             'employees.*.id' => 'required|integer|exists:trabajadores,identificador',
             'employees.*.code' => 'nullable|string|max:191|exists:trabajadores,codigo',
-            'employees.*.hours' => 'required|integer|min:0',
+            'employees.*.hours' => 'required|numeric|min:0',
             'employees.*.comment' => 'nullable|string',
         ];
     }
@@ -125,6 +125,12 @@ class TempParteStoreUpdateRequest extends FormRequest
                 if ($isDuplicate) {
                     $validator->errors()->add("employees.$key.id", __("The employee is repeated in the part."));
                 }
+            }
+
+            $stringHours = (string) $e['hours'];
+            $regex = "/^[0-9]+([.](0|5){1})?$/";
+            if (preg_match($regex, $stringHours) != 1) {
+                $validator->errors()->add("employees.$key.hours", __("Employee hours are not valid, only 0 and 5 as a decimal Ex: (0.5 - 6 - 8.5 - 7.0 - 11)."));
             }
         }
     }
