@@ -27,7 +27,7 @@ class TempParteResource extends JsonResource
      *              @OA\Property(property="id", type="integer", example=102),
      *              @OA\Property(property="name", type="string", example="ROLANDO ROGER TORREBLANCA LOPEZ", title="nullable"),
      *              @OA\Property(property="code", type="string", example="981", title="nullable"),
-     *              @OA\Property(property="hours", type="integer", example=8),
+     *              @OA\Property(property="hours", type="double", example=8.5),
      *              @OA\Property(property="comment", type="string", example="Buen trabajador", title="nullable"),
      *          )
      *      ),
@@ -42,16 +42,19 @@ class TempParteResource extends JsonResource
             'construction_code' => $this->construction_code,
             'construction_name' => $construction ? $construction->descripcion : null,
             'date' => $this->date,
-            'employees' => $this->temp_pdetails->map(function ($item, $key) {
-                                $empleyee = Employee::where('identificador',$item->employee_id)->first();
-                                return [
-                                    'id' => $item->employee_id,
-                                    'name' => $empleyee ? $empleyee->fullName : null,
-                                    'code' => $item->code,
-                                    'hours' => $item->intHours,
-                                    'comment' => $item->comment,
-                                ];
-                            }),
+            'employees' => $this->temp_pdetails()
+                                ->with('employee')
+                                ->get()
+                                ->map(function ($item, $key) {
+                                    $empleyee = $item->employee;
+                                    return [
+                                        'id' => $item->employee_id,
+                                        'name' => $empleyee ? $empleyee->fullName : null,
+                                        'code' => $item->employee_code,
+                                        'hours' => $item->floatHours,
+                                        'comment' => $item->comment,
+                                    ];
+                                }),
         ];
     }
 }

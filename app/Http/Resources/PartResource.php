@@ -64,10 +64,10 @@ class PartResource extends JsonResource
                     'id' => $p->employee_id,
                     'code' => $p->employee_code,
                     'name' => $employee ? $employee->fullName : null,
-                    'hours' => $p->intHours,
+                    'hours' => $p->floatHours,
                     'comment' => $p->comment,
                 ];
-                $quantity_hours += $p->intHours;
+                $quantity_hours += $p->floatHours;
             }
 
             $quantityEmployees++;

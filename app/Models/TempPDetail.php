@@ -14,13 +14,24 @@ class TempPDetail extends Model
 
     protected $fillable = ['tpart_id','employee_id','employee_code','hours','comment'];
 
-    protected $appends = ['intHours'];
+    protected $appends = ['intHours', 'floatHours'];
 
     // Attributes
     function getIntHoursAttribute()
     {
         return $this->hours ? intval(explode(':', $this->hours)[0]) : 0;
     }
+
+    function getFloatHoursAttribute()
+    {
+        if ($this->hours) {
+            list($hours, $minutes, $seconds) = explode(':', $this->hours);
+            return floatval($hours . '.' . $minutes / 60 * 100);
+        }
+
+        return 0;
+    }
+
     /**
      * Get the user that owns the TempPDetail
      *
