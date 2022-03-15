@@ -10,24 +10,26 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Part\FullPartsExport;
+use App\Models\Construction;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-class FullPartMailable extends Mailable
+class FullPartConstructionMailable extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $employee, $start, $end;
+    public $construction, $employee, $start, $end;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(Employee $employee, Carbon $start, Carbon $end)
+    public function __construct(Construction $construction, Employee $employee, Carbon $start, Carbon $end)
     {
+        $this->construction = $construction;
         $this->employee = $employee;
         $this->start = $start;
         $this->end = $end;
@@ -43,34 +45,38 @@ class FullPartMailable extends Mailable
         $limit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
-        $constructionIds = $this->employee->constructionsCanMakePart->pluck('identificador')/* ->toArray() */;
+        $constructionId = $this->construction->identificador;
 
-        $tpDetails = TempPDetail::whereHas('temp_part', function (Builder $query) use ($constructionIds){
-                                    $query->filterByAuthEmployee()
-                                            ->filterConstructions($constructionIds)
+        $tpDetails = TempPDetail::whereHas('temp_part', function (Builder $query) use ($constructionId){
+                                    $query->filterConstruction($constructionId)
                                             ->filterDateRange($this->start, $this->end);
                                 })
                                 ->with('temp_part','temp_part.construction','employee')
                                 ->get();
 
-        $pDetails = DetalleParte::whereHas('parte', function (Builder $query) use ($constructionIds){
-                                    $query->filterByAuthEmployee()
-                                            ->filterConstructions($constructionIds)
+        $pDetails = DetalleParte::whereHas('parte', function (Builder $query) use ($constructionId){
+                                    $query->filterConstruction($constructionId)
                                             ->filterDateRange($this->start, $this->end);
                                 })
                                 ->with('parte','parte.construction','employee')
                                 ->get();
 
-        $concatDetails = $tpDetails->concat($pDetails);
+        $concatDetails = $tpDetails->concat($pDetails)->sortByDesc(function ($part, $key) {
+            $isParte = $part instanceof DetalleParte;
+            $date = $isParte ? $part->parte->fecha : $part->temp_part->date;
+
+            return $date;
+        });
 
         $name = str_replace(" ", "_", $this->employee->fullName) . now()->format(' (d_m_Y_H_i_s_v)') .'.xlsx';
-        $path = config('bayseco.path_temp_foldre') . "/email/$name";
+        $path = config('bayseco.path_temp_folder') . "/email/$name";
 
-        if (Excel::store(new FullPartsExport($concatDetails), $path, 'local', \Maatwebsite\Excel\Excel::XLSX) && Storage::disk('local')->exists($path)) {
+        if (Excel::store(new FullPartsExport($this->construction, $concatDetails), $path, 'local', \Maatwebsite\Excel\Excel::XLSX) && Storage::disk('local')->exists($path)) {
             return $this->subject("Partes de " . $this->employee->fullName . ".")
-                        ->markdown('emails.parts.full', [
-                                'employee' => $this->employee,
-                            ])
+                        ->markdown('emails.parts.full_part_construction', [
+                            'employee' => $this->employee,
+                            'construction' => $this->construction,
+                        ])
                         ->attachFromStorageDisk('local', $path);
         }
 

@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\API;
 
 use Carbon\Carbon;
+use App\Models\Construction;
 use Illuminate\Http\Request;
-use App\Mail\Part\FullPartMailable;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\API\ApiController;
-use App\Http\Requests\API\SendFullPartsRequest;
+use App\Mail\Part\FullPartConstructionMailable;
 use App\Http\Requests\API\SendEmailFullPartsRequest;
-use App\Http\Requests\API\SendEmailEmployeePartsRequest;
 
 /**
  * @OA\Tag(
@@ -53,12 +53,15 @@ class SendEmailController extends ApiController
      */
     public function partsFull(SendEmailFullPartsRequest $request)
     {
-        $start = $request->startDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->startDate . ' 00:00:00') : null;
-        $end = $request->endDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->endDate . ' 23:59:59') : null;
-
         try {
             $employee = $request->user()->employee;
-            Mail::to($request->email)->send(new FullPartMailable($employee, $start, $end));
+            $construction = Construction::with('client')->find($request->construction_id);
+            $start = $request->startDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->startDate . ' 00:00:00') : null;
+            $end = $request->endDate ? Carbon::createFromFormat('Y-m-d H:i:s', $request->endDate . ' 23:59:59') : null;
+
+            Mail::to($request->email)->send(new FullPartConstructionMailable($construction, $employee, $start, $end));
+
+            Artisan::call('delete:temp_files');
 
             return $this->sendResponse(__('The mail has been sent successfully.'), null, 200);
         } catch (\Exception $e) {
