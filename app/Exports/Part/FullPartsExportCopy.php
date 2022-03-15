@@ -3,24 +3,18 @@
 namespace App\Exports\Part;
 
 use Carbon\Carbon;
-use App\Models\Parte;
 use App\Models\Construction;
 use App\Models\DetalleParte;
-use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Database\Eloquent\Collection;
-use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class FullPartsExportCopy implements  FromCollection, WithMapping, WithHeadings, ShouldAutoSize, WithEvents,
+
+class TextFullPartsExport implements  FromCollection, WithMapping, WithHeadings, ShouldAutoSize, WithEvents
 {
     protected $construction, $partDetails;
 
