@@ -1574,11 +1574,17 @@
                     "application/json": {
                         "schema": {
                             "required": [
+                                "construction_id",
                                 "email",
                                 "startDate",
                                 "endDate"
                             ],
                             "properties": {
+                                "construction_id": {
+                                    "title": "required|integer|exists:obras,identificador",
+                                    "type": "integer",
+                                    "example": 152
+                                },
                                 "email": {
                                     "title": "required|email",
                                     "type": "string",
@@ -1616,6 +1622,11 @@
                                 "errors": {
                                     "description": "these are the fields of the request",
                                     "properties": {
+                                        "construction_id": {
+                                            "example": [
+                                                "El campo construction_id es un entero."
+                                            ]
+                                        },
                                         "email": {
                                             "example": [
                                                 "El campo correo electrónico es obligatorio."
