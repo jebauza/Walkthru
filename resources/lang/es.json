@@ -8,5 +8,20 @@
     "Not Found.": "No Encontrado.",
     "Successful authentication.": "Autenticación exitosa.",
     "Server failed.": "Error en el servidor.",
-    "The request has been successful.": "La solicitud ha sido exitosa."
+    "The request has been successful.": "La solicitud ha sido exitosa.",
+    "Authenticated user.": "Usuario autenticado.",
+    "The phone does not have access to the application.": "El teléfono no tiene acceso a la aplicación.",
+    "The element has been created successfully.": "Se ha creado el elemento correctamente.",
+    "The item has been edited successfully.": "El elemento ha sido editado con éxito.",
+    "The item has been successfully removed.": "El elemento ha sido eliminado con éxito.",
+    "You do not have assigned permits in the parts of this construction.": "No tienes permisos asignados en los partes de esta obra.",
+    "The employee does not belong to construction or the employee code does not match that of the found employee.": "El empleado no pertenece a la obra o el código de empleado no coincide con el del empleado encontrado.",
+    "The employee is repeated in the part.": "El empleado está repetido en el parte.",
+    "The mail has been sent successfully.": "El correo se ha enviado con éxito.",
+    "All rights reserved.": "Reservados todos los derechos.",
+    "Session has been closed successfully.": "Se ha cerrado sesión con exito.",
+    "Service Unavailable": "Servicio no disponible",
+    "Unauthenticated.": "Sin autenticar.",
+    "There is already a part in this construction with the selected date.": "Ya existe un parte en esta obra con la fecha seleccionada.",
+    "Employee hours are not valid, only 0 and 5 as a decimal Ex: (0.5 - 6 - 8.5 - 7.0 - 11).": "Las horas del empleado no son válidas, solo 0 y 5 como decimal Ej: (0.5 - 6 - 8.5 - 7.0 - 11)."
 }

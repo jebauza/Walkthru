@@ -1,11 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Database\Schema\Blueprint;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\Hash;
 
 class AddRoleIdToUsersTable extends Migration
 {
@@ -27,10 +28,11 @@ class AddRoleIdToUsersTable extends Migration
         $users = config('bayseco.users');
 
         foreach ($users as $user) {
+            $phone = isset($user['phone']) ? (string) PhoneNumber::make($user['phone'])->ofCountry('ES') : null;
             DB::table('users')
                 ->updateOrInsert(
                     ['id' => $user['id'], 'role_id' => $user['role_id']],
-                    ['name' => $user['name'], 'password' => Hash::make($user['password']), 'email' => $user['email'], 'created_at' => now(), 'updated_at' => now()]
+                    ['name' => $user['name'], 'password' => Hash::make($user['password']), 'email' => $user['email'], 'phone' => $phone, 'created_at' => now(), 'updated_at' => now()]
                 );
         }
     }

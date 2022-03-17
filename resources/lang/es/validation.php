@@ -132,6 +132,7 @@ return [
             'min' => 'La :attribute debe contener más de :min caracteres',
         ],
     ],
+
     'attributes'           => [
         'address'               => 'dirección',
         'age'                   => 'edad',
@@ -169,5 +170,8 @@ return [
         'year'                  => 'año',
 
         'code'                  => 'código',
+        'startDate'             => 'fecha de inicio',
+        'endDate'               => 'fecha final',
+        'constructionId'        => 'obra id',
     ],
 ];

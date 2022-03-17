@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Models\Role;
 use App\Models\User;
+use App\Models\Employee;
 use App\Models\AccessSMS;
 use App\Helpers\SMSHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\API\LoginRequest;
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\ApiController;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use App\Http\Requests\API\AuthSendSMSRequest;
 
 /**
@@ -19,8 +23,14 @@ use App\Http\Requests\API\AuthSendSMSRequest;
  *     description="API Endpoints of Auth"
  * )
  */
-class AuthController extends BaseController
+class AuthController extends ApiController
 {
+    /**
+     * Send verification SMS.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     /**
      * @OA\Post(
      *      path="/auth/send-sms",
@@ -34,7 +44,7 @@ class AuthController extends BaseController
      *          description="",
      *          @OA\JsonContent(
      *              required={"phone"},
-     *              @OA\Property(property="phone", type="string", format="phone", example="622787319"),
+     *              @OA\Property(property="phone", type="string", format="phone", example="636127427"),
      *              @OA\Property(property="device_uuid", type="string", example="d96da92a-d82e-11eb-b8bc-0242ac130003"),
      *          ),
      *      ),
@@ -59,16 +69,20 @@ class AuthController extends BaseController
      *      ),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Send verification SMS.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function sendSMS(AuthSendSMSRequest $request)
     {
+        $user = User::phone($request->phone)->first();
+        $employee = Employee::phone($request->phone)->canMakePart()->first();
+        if (!$employee) {
+            if (!$user || $user->isAdministrator() == false) {
+                return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            }
+        }
+
         try {
             DB::beginTransaction();
 
@@ -98,6 +112,12 @@ class AuthController extends BaseController
     }
 
     /**
+     * Login.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
      * @OA\Post(
      *      path="/auth/login",
      *      operationId="/auth/login",
@@ -119,7 +139,7 @@ class AuthController extends BaseController
      *          )
      *      ),
      *
-     *      @OA\Response(response=404, ref="#/components/requestBodies/response_404"),
+     *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
      *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
@@ -133,36 +153,47 @@ class AuthController extends BaseController
      *      ),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Login.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function login(LoginRequest $request)
     {
         $access_sms = AccessSMS::authPhone($request->phone, $request->code)->latest()->first();
-
         if (!$access_sms) {
-            return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 404);
+            return $this->sendError(__('The access code is not valid, please request an access code again.'), null, 403);
+        }
+
+        $user = User::phone($request->phone)->first();
+        $employee = Employee::phone($request->phone)->canMakePart()->first();
+
+        if (!$employee) {
+            if (!$user || $user->isAdministrator() == false) {
+                return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            }
         }
 
         try {
             DB::beginTransaction();
 
-            if (!$user = $access_sms->user()) {
-                $user = new User();
-                $user->phone = $request->phone;
+            if ($employee) {
+                $user = $employee->user;
+                if(!$user)
+                {
+                    $user = new User();
+                    $user->trabajador_id = $employee->getKey();
+                    $user->role_id = Role::ROLE_TEAM_MANAGER;
+                }
+
+                $user->name = $employee->fullName;
                 $user->password = Hash::make($request->phone);
+                $user->phone = $access_sms->phone;
             }
 
             if($user->save())
             {
                 $access_sms->fill(['used'=>true])->save();
                 Auth::loginUsingId($user->id);
-                $user = Auth::user();
                 $user->tokens()->delete();
                 $access_token = $user->createToken($user->phone)->plainTextToken;
 
@@ -186,6 +217,12 @@ class AuthController extends BaseController
     }
 
     /**
+     * Login.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
      * @OA\Post(
      *      path="/auth/login-test",
      *      operationId="/auth/login-test",
@@ -194,16 +231,16 @@ class AuthController extends BaseController
      *      description="Test login that does not send sms",
      *
      *      @OA\RequestBody(
-     *          @OA\JsonContent(
-     *              required={"phone", "code"},
-     *              @OA\Property(property="phone", type="string", example="622785142", title="required|string|phone:ES,mobile"),
-     *          ),
      *          @OA\MediaType(
      *              mediaType="multipart/form-data",
      *              @OA\Schema(
      *                  required={"phone", "code"},
-     *                  @OA\Property(property="phone", type="string", example="622785142", title="required|string|phone:ES,mobile"),
+     *                  @OA\Property(property="phone", type="string", example="636127427", title="required|string|phone:ES,mobile"),
      *              )
+     *          ),
+     *          @OA\JsonContent(
+     *              required={"phone", "code"},
+     *              @OA\Property(property="phone", type="string", example="636127427", title="required|string|phone:ES,mobile"),
      *          ),
      *      ),
      *
@@ -219,6 +256,8 @@ class AuthController extends BaseController
      *          )
      *      ),
      *
+     *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
+     *
      *      @OA\Response(response=422, description="Error: Unprocessable Entity",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=false),
@@ -230,30 +269,46 @@ class AuthController extends BaseController
      *      ),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
-     * )
-     */
-    /**
-     * Login.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
      */
     public function loginTest(Request $request)
     {
-        $user = User::where('phone', $request->phone)->first();
+        $request->validate([
+            'phone' => 'required|string|phone:ES,mobile',
+        ]);
+
+        $user = User::phone($request->phone)->first();
+        $employee = Employee::phone($request->phone)->canMakePart()->first();
+
+        if (!$employee) {
+            if (!$user || $user->isAdministrator() == false) {
+                return $this->sendError(__('The phone does not have access to the application.'), null, 403);
+            }
+        }
 
         try {
             DB::beginTransaction();
 
-            $user = $user ?? new User();
-            $user->phone = $request->phone;
-            $user->password = Hash::make($request->phone);
+            if ($employee) {
+                $user = $employee->user;
+                if(!$user)
+                {
+                    $user = new User();
+                    $user->trabajador_id = $employee->getKey();
+                    $user->role_id = Role::ROLE_TEAM_MANAGER;
+                }
+
+                $user->name = $employee->fullName;
+                $user->phone = $request->phone;
+                $user->password = Hash::make($request->phone);
+            }
 
             if($user->save())
             {
                 Auth::loginUsingId($user->id);
-                $user = Auth::user();
-                $user->tokens()->delete();
+                // $user->tokens()->delete();
                 $access_token = $user->createToken($user->phone)->plainTextToken;
 
                 $data = [
@@ -271,6 +326,82 @@ class AuthController extends BaseController
 
         } catch (\Exception $e) {
             DB::rollBack();
+            return $this->sendError($e->getMessage(), null, 500);
+        }
+    }
+
+    /**
+     * userAuth.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
+     * @OA\Get(
+     *      path="/auth/user",
+     *      operationId="/auth/user",
+     *      tags={"Auth"},
+     *      summary="User Auth",
+     *      description="Authenticated user.",
+     *      security={{"api_key": {}}},
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="Authenticated user."),
+     *              @OA\Property(property="data", ref="#/components/schemas/UserResource"),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     *
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
+     */
+    public function userAuth(Request $request)
+    {
+        $user = $request->user();
+
+        return $this->sendResponse(__('Authenticated user.'), new UserResource($user));
+    }
+
+    /**
+     * userAuth.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    /**
+     * @OA\Get(
+     *      path="/auth/logout",
+     *      operationId="/auth/logout",
+     *      tags={"Auth"},
+     *      summary="User Auth",
+     *      description="Logout user.",
+     *      security={{"api_key": {}}},
+     *
+     *      @OA\Response(response=200, description="OK",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", example="Session has been closed successfully."),
+     *          )
+     *      ),
+     *
+     *      @OA\Response(response=401, ref="#/components/requestBodies/response_401"),
+     *
+     *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
+     *
+     *      @OA\Response(response=503, ref="#/components/requestBodies/response_503"),
+     * )
+     */
+    public function logout(Request $request)
+    {
+        try {
+            $request->user()->currentAccessToken()->delete();
+            return $this->sendResponse(__('Session has been closed successfully.'), null);
+        } catch (\Exception $e) {
             return $this->sendError($e->getMessage(), null, 500);
         }
     }

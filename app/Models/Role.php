@@ -12,6 +12,9 @@ class Role extends Model
 
     protected $table = 'roles';
 
+    const ROLE_ADMINISTRATOR = 1;
+    const ROLE_TEAM_MANAGER = 2;
+
     /**
      * Get all of the users for the Role
      *

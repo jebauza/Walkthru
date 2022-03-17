@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\API;
 
+use App\Models\User;
 use App\Models\AccessSMS;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\API\FormRequest;
+use Illuminate\Database\Eloquent\Builder;
 use Propaganistas\LaravelPhone\PhoneNumber;
 
 class AuthSendSMSRequest extends FormRequest
@@ -35,7 +37,7 @@ class AuthSendSMSRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
-            if(empty($validator->errors()->all())){
+            if(empty($validator->errors()->all())) {
                 $this->checkSendingSMSPhonePerMinute($validator);
                 $this->checkSendingSMSGeneral($validator);
             }

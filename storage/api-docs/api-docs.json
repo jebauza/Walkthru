@@ -58,7 +58,7 @@
                                     "phone": {
                                         "type": "string",
                                         "format": "phone",
-                                        "example": "622787319"
+                                        "example": "636127427"
                                     },
                                     "device_uuid": {
                                         "type": "string",
@@ -125,6 +125,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 }
             }
@@ -175,8 +178,8 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/requestBodies/response_404"
+                    "403": {
+                        "$ref": "#/components/requestBodies/response_403"
                     },
                     "422": {
                         "description": "Error: Unprocessable Entity",
@@ -214,6 +217,9 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 }
             }
@@ -238,7 +244,7 @@
                                     "phone": {
                                         "title": "required|string|phone:ES,mobile",
                                         "type": "string",
-                                        "example": "622785142"
+                                        "example": "636127427"
                                     }
                                 },
                                 "type": "object"
@@ -254,7 +260,7 @@
                                     "phone": {
                                         "title": "required|string|phone:ES,mobile",
                                         "type": "string",
-                                        "example": "622785142"
+                                        "example": "636127427"
                                     }
                                 },
                                 "type": "object"
@@ -297,6 +303,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "$ref": "#/components/requestBodies/response_403"
+                    },
                     "422": {
                         "description": "Error: Unprocessable Entity",
                         "content": {
@@ -316,11 +325,6 @@
                                                     "example": [
                                                         "El campo teléfono es obligatorio."
                                                     ]
-                                                },
-                                                "code": {
-                                                    "example": [
-                                                        "El campo código es obligatorio."
-                                                    ]
                                                 }
                                             },
                                             "type": "object"
@@ -333,8 +337,104 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 }
+            }
+        },
+        "/auth/user": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "User Auth",
+                "description": "Authenticated user.",
+                "operationId": "/auth/user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Authenticated user."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/auth/logout": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "User Auth",
+                "description": "Logout user.",
+                "operationId": "/auth/logout",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Session has been closed successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
             }
         },
         "/constructions": {
@@ -376,6 +476,65 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/constructions/{constructionId}/last-part": {
+            "get": {
+                "tags": [
+                    "Construction"
+                ],
+                "summary": "Last construction part",
+                "description": "",
+                "operationId": "/constructions/{constructionId}/last-part",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/constructionId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -424,6 +583,403 @@
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/paginate": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Paginate part",
+                "description": "",
+                "operationId": "/partes/paginate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/page"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/paginate_parts_request"
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ParteCollectionPaginateResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/paginate_parts_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/{partId}/show": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Show part",
+                "description": "",
+                "operationId": "/partes/{partId}/show",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/partId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/send-email/parts/full": {
+            "post": {
+                "tags": [
+                    "Send-Email"
+                ],
+                "summary": "Sending complete parts of a manager by email",
+                "description": "",
+                "operationId": "/send-email/parts/full",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/send_email_full_parts_request"
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The mail has been sent successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/send_email_full_parts_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/store": {
+            "post": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Store temporary part",
+                "description": "",
+                "operationId": "/partes/temporary/store",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/temp_parte_store_update_request"
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "Se ha creado el elemento correctamente."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TempParteResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/temp_parte_store_update_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/{tpartId}/show": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Show temporary part",
+                "description": "",
+                "operationId": "/partes/temporary/{tpartId}/show",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/tpartId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The request has been successful."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PartResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/{tpartId}/update": {
+            "post": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Update temporary part",
+                "description": "",
+                "operationId": "/partes/temporary/{tpartId}/update",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/tpartId"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/temp_parte_store_update_request"
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The item has been edited successfully."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TempParteResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "422": {
+                        "$ref": "#/components/requestBodies/temp_parte_store_update_response_422"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/partes/temporary/{tpartId}/delete": {
+            "get": {
+                "tags": [
+                    "Part"
+                ],
+                "summary": "Delete temporary part",
+                "description": "",
+                "operationId": "/partes/temporary/{tpartId}/delete",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/tpartId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "example": "The item has been successfully removed."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TempParteResource"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/requestBodies/response_401"
+                    },
+                    "404": {
+                        "$ref": "#/components/requestBodies/response_404"
+                    },
+                    "500": {
+                        "$ref": "#/components/requestBodies/response_500"
+                    },
+                    "503": {
+                        "$ref": "#/components/requestBodies/response_503"
                     }
                 },
                 "security": [
@@ -473,6 +1029,235 @@
                     }
                 },
                 "type": "object"
+            },
+            "PartResource": {
+                "properties": {
+                    "typeModel": {
+                        "title": "in:Parte,TempPart",
+                        "type": "string",
+                        "example": "TempPart"
+                    },
+                    "isEditable": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "id": {
+                        "type": "integer",
+                        "example": 10090
+                    },
+                    "number": {
+                        "title": "can null",
+                        "type": "string",
+                        "example": 5
+                    },
+                    "constructionId": {
+                        "type": "integer",
+                        "example": 460
+                    },
+                    "constructionName": {
+                        "type": "string",
+                        "example": "Lluvia"
+                    },
+                    "date": {
+                        "type": "string",
+                        "example": "2019-04-01 00:00:00"
+                    },
+                    "quantityEmployees": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "quantityHours": {
+                        "type": "integer",
+                        "example": 62
+                    },
+                    "employees": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 1321
+                                },
+                                "code": {
+                                    "title": "can nullable",
+                                    "type": "string",
+                                    "example": "SOREM"
+                                },
+                                "name": {
+                                    "title": "can nullable",
+                                    "type": "string",
+                                    "example": "MIGUEL ANGEL SORRENTINO REBULL"
+                                },
+                                "hours": {
+                                    "type": "number",
+                                    "format": "double",
+                                    "example": 5
+                                },
+                                "comment": {
+                                    "title": "can nullable",
+                                    "type": "string",
+                                    "example": "Baja"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ParteCollectionPaginateResource": {
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "example": 10060
+                    },
+                    "lastPage": {
+                        "type": "integer",
+                        "example": 671
+                    },
+                    "perPage": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "currentPage": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "path": {
+                        "type": "string",
+                        "example": "https://bayseco.local/api/partes/paginate"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "typeModel": {
+                                    "title": "in:Parte,TempPart",
+                                    "type": "string",
+                                    "example": "TempPart"
+                                },
+                                "isEditable": {
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "id": {
+                                    "type": "integer",
+                                    "example": 10090
+                                },
+                                "number": {
+                                    "type": "string",
+                                    "example": "5"
+                                },
+                                "constructionId": {
+                                    "type": "integer",
+                                    "example": 181
+                                },
+                                "constructionName": {
+                                    "type": "string",
+                                    "example": "UTE DEPURADORA DE MONCOFAR"
+                                },
+                                "date": {
+                                    "type": "string",
+                                    "example": "2015-05-08 00:00:00"
+                                },
+                                "quantityEmployees": {
+                                    "type": "integer",
+                                    "example": 3
+                                },
+                                "quantityHours": {
+                                    "type": "integer",
+                                    "example": 27
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TempParteResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 161
+                    },
+                    "construction_id": {
+                        "type": "integer",
+                        "example": 45
+                    },
+                    "construction_code": {
+                        "title": "nullable",
+                        "type": "string",
+                        "example": "F001"
+                    },
+                    "construction_name": {
+                        "title": "nullable",
+                        "type": "string",
+                        "example": "ACCIONA PALACIO DEL TEMPLE"
+                    },
+                    "date": {
+                        "type": "string",
+                        "example": "2022-01-04 10:00:00"
+                    },
+                    "employees": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 102
+                                },
+                                "name": {
+                                    "title": "nullable",
+                                    "type": "string",
+                                    "example": "ROLANDO ROGER TORREBLANCA LOPEZ"
+                                },
+                                "code": {
+                                    "title": "nullable",
+                                    "type": "string",
+                                    "example": "981"
+                                },
+                                "hours": {
+                                    "type": "number",
+                                    "format": "double",
+                                    "example": 8.5
+                                },
+                                "comment": {
+                                    "title": "nullable",
+                                    "type": "string",
+                                    "example": "Buen trabajador"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "UserResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 161
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 45
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "ALVARO SOLARO PRINZO"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+622587412"
+                    }
+                },
+                "type": "object"
             }
         },
         "parameters": {
@@ -497,6 +1282,36 @@
                 "schema": {
                     "type": "integer",
                     "example": 1
+                }
+            },
+            "tpartId": {
+                "name": "tpartId",
+                "in": "path",
+                "description": "Temporay Part identifier",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": "3"
+                }
+            },
+            "partId": {
+                "name": "partId",
+                "in": "path",
+                "description": "Part identifier",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": "11"
+                }
+            },
+            "constructionId": {
+                "name": "constructionId",
+                "in": "path",
+                "description": "Construction identifier",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": "22"
                 }
             }
         },
@@ -621,6 +1436,24 @@
                     }
                 }
             },
+            "response_503": {
+                "description": "Error: Service Unavailable",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Service Unavailable"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
             "login_request": {
                 "required": true,
                 "content": {
@@ -634,7 +1467,7 @@
                                 "phone": {
                                     "title": "required|string|phone:ES,mobile",
                                     "type": "string",
-                                    "example": "622785142"
+                                    "example": "636127427"
                                 },
                                 "code": {
                                     "title": "required|string|min:6|max:6",
@@ -655,12 +1488,299 @@
                                 "phone": {
                                     "title": "required|string|phone:ES,mobile",
                                     "type": "string",
-                                    "example": "622785142"
+                                    "example": "636127427"
                                 },
                                 "code": {
                                     "title": "required|string|min:6|max:6",
                                     "type": "string",
                                     "example": "452781"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "paginate_parts_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "constructionId": {
+                                    "title": "nullable|integer|exists:obras,identificador",
+                                    "type": "integer",
+                                    "example": 507
+                                },
+                                "startDate": {
+                                    "title": "nullable|required_with:endDate|date_format:Y-m-d",
+                                    "type": "string",
+                                    "example": "2015-09-01"
+                                },
+                                "endDate": {
+                                    "title": "nullable|required_with:startDate|date_format:Y-m-d|after_or_equal:startDate",
+                                    "type": "string",
+                                    "example": "2015-09-09"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "paginate_parts_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "constructionId": {
+                                            "example": [
+                                                "El campo constructionId es obligatorio."
+                                            ]
+                                        },
+                                        "startDate": {
+                                            "example": [
+                                                "fecha de inicio no corresponde al formato Y-m-d."
+                                            ]
+                                        },
+                                        "endDate": {
+                                            "example": [
+                                                "fecha final debe ser una fecha posterior o igual a fecha de inicio."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "send_email_full_parts_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "construction_id",
+                                "email",
+                                "startDate",
+                                "endDate"
+                            ],
+                            "properties": {
+                                "construction_id": {
+                                    "title": "required|integer|exists:obras,identificador",
+                                    "type": "integer",
+                                    "example": 152
+                                },
+                                "email": {
+                                    "title": "required|email",
+                                    "type": "string",
+                                    "example": "alberto@bayseco.es"
+                                },
+                                "startDate": {
+                                    "title": "required|date_format:Y-m-d",
+                                    "type": "string",
+                                    "example": "2015-09-01"
+                                },
+                                "endDate": {
+                                    "title": "required|date_format:Y-m-d|after_or_equal:startDate",
+                                    "type": "string",
+                                    "example": "2015-09-09"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "send_email_full_parts_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "construction_id": {
+                                            "example": [
+                                                "El campo construction_id es un entero."
+                                            ]
+                                        },
+                                        "email": {
+                                            "example": [
+                                                "El campo correo electrónico es obligatorio."
+                                            ]
+                                        },
+                                        "startDate": {
+                                            "example": [
+                                                "El campo fecha de inicio es obligatorio."
+                                            ]
+                                        },
+                                        "endDate": {
+                                            "example": [
+                                                "El campo fecha final es obligatorio."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "temp_parte_store_update_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "construction_id",
+                                "date",
+                                "employees"
+                            ],
+                            "properties": {
+                                "construction_id": {
+                                    "title": "required|integer|exists:obras,identificador",
+                                    "type": "integer",
+                                    "example": 256
+                                },
+                                "construction_code": {
+                                    "title": "nullable|string|exists:obras,identificador|max:191",
+                                    "type": "string",
+                                    "example": "U003"
+                                },
+                                "date": {
+                                    "title": "required|date_format:Y-m-d H:i:s|after_or_equal:$lastMonth|before:$tomorrow",
+                                    "type": "string",
+                                    "example": "2022-01-04 10:00:00"
+                                },
+                                "employees": {
+                                    "title": "required|array|min:1",
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "title": "required|integer|exists:trabajadores,identificador",
+                                                "type": "integer",
+                                                "example": 102
+                                            },
+                                            "code": {
+                                                "title": "nullable|string|exists:trabajadores,codigo|max:191",
+                                                "type": "string",
+                                                "example": "981"
+                                            },
+                                            "hours": {
+                                                "title": "required|numeric|min:0",
+                                                "type": "number",
+                                                "format": "double",
+                                                "example": 6.5
+                                            },
+                                            "comment": {
+                                                "title": "nullable|string",
+                                                "type": "string",
+                                                "example": "Buen trabajador"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "temp_parte_store_update_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "construction_id": {
+                                            "example": [
+                                                "El campo construction_id es obligatorio."
+                                            ]
+                                        },
+                                        "construction_code": {
+                                            "example": [
+                                                "El campo construction_code es inválido."
+                                            ]
+                                        },
+                                        "date": {
+                                            "example": [
+                                                "fecha debe ser una fecha anterior o igual a today."
+                                            ]
+                                        },
+                                        "employees": {
+                                            "example": [
+                                                "El campo employees es obligatorio."
+                                            ]
+                                        },
+                                        "employees.0.id": {
+                                            "example": [
+                                                "El campo id es obligatorio."
+                                            ]
+                                        },
+                                        "employees.1.id": {
+                                            "example": [
+                                                "El campo id es obligatorio."
+                                            ]
+                                        },
+                                        "employees.2.code": {
+                                            "example": [
+                                                "El campo code es inválido."
+                                            ]
+                                        },
+                                        "employees.2.hours": {
+                                            "example": [
+                                                "El campo hours debe ser un número."
+                                            ]
+                                        },
+                                        "employees.3.hours": {
+                                            "example": [
+                                                "El campo hours debe ser un número."
+                                            ]
+                                        },
+                                        "employees.3.comment": {
+                                            "example": [
+                                                "El campo comment es inválido."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             },
                             "type": "object"
@@ -690,6 +1810,14 @@
         {
             "name": "Employee",
             "description": "API Endpoints of Employee"
+        },
+        {
+            "name": "Part",
+            "description": "API Endpoints of Part"
+        },
+        {
+            "name": "Send-Email",
+            "description": "API Endpoints of Send-Email"
         }
     ],
     "externalDocs": {

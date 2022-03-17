@@ -3,7 +3,12 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
+use App\Models\Parte;
+use App\Models\Employee;
+use App\Models\TempPart;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class MyTest extends TestCase
@@ -22,27 +27,33 @@ class MyTest extends TestCase
 
         $sql = file_get_contents(database_path('baysecoDB.sql'));
         DB::connection('sqlite_old_database')->unprepared($sql); */
-        //dd(DB::connection('sqlite_old_database')->select('SELECT name FROM sqlite_master WHERE type = "table"'));
 
-        //$usersDB = DB::connection('sqlite_old_database')->table('obras')->get()->first();
-        $constructionsInsert = collect([]);
-        $data = DB::connection('sqlite_old_database')->table('obras')->orderBy('Identificador')->get();
-        foreach ($data as $key => $value) {
-            $value = (array) $value;
-            dd($value['Codigo Obra']);
-            $constructionsInsert->push([
-                'id' => $value['Identificador'],
-                'code' => $value['Codigo Obra'],
-                'client_id' => $value['Cliente'],
-                'descripcion' => $value['Descripción'],
-                'start' => $value['Fecha Inicio'],
-                'end' => $value['Fecha Fin'],
-                'address' => $value['Direccion'],
-                'note' => $value['Notas'],
-                'phone' => $value['Telefono'],
-            ]);
-        }
-        dd($tables, $constructionsInsert);
+
+        // dd(DB::connection('sqlite_old_database')->select('SELECT name FROM sqlite_master WHERE type = "table"'));
+
+        // $employees = DB::connection('sqlite_old_database')->table('trabajadores')->whereNotNull('Obra')->get();
+
+
+        /* $parteIds = DB::table('partes')->pluck('identificador');
+        $detallepartesInsert = $detallepartesInsert->groupBy('parte_id')
+                                            ->map(function ($item, $key) {
+                                                return ['parte_id' => $key];
+                                            });
+
+        $filtered = $detallepartesInsert->whereNotIn('parte_id', $parteIds);
+
+        $prueba = $parteIds = DB::table('partes')->where('identificador',5184)->first(); */
+
+        // dd($usersDB);
+
+        // $files = Storage::disk('ftp')->files(config('bayseco.ftp_directory_app'));
+
+        /* foreach ($files as $key => $fpath) {
+            Storage::disk('ftp')->delete($fpath);
+        } */
+        //Storage::disk('ftp')->delete($directories);*
+        // dd($files, Storage::disk('ftp')->files(config('bayseco.ftp_directory_app')));
+
         $response = $this->get('/');
 
         $response->assertStatus(200);
