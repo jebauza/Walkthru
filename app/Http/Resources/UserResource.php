@@ -20,6 +20,7 @@ class UserResource extends JsonResource
      *      @OA\Property(property="employee_id", type="integer", example=45),
      *      @OA\Property(property="name", type="string", example="ALVARO SOLARO PRINZO"),
      *      @OA\Property(property="phone", type="string", example="+622587412"),
+     *      @OA\Property(property="role", type="string", example="client"),
      * )
      */
     public function toArray($request)
@@ -29,6 +30,7 @@ class UserResource extends JsonResource
             'employee_id' => $this->trabajador_id,
             'name' => $this->name ?? $this->phone,
             'phone' => $this->phone,
+            'role' => $this->role ? $this->role->name : null,
         ];
     }
 }

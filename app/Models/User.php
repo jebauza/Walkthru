@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Role;
 use App\Models\Employee;
+use App\Models\Construction;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +12,7 @@ use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -69,7 +71,7 @@ class User extends Authenticatable
             $phone = (string) PhoneNumber::make($param)->ofCountry('ES');
 
             return $query->whereHas('role', function (Builder $query1) {
-                $query1->whereIn('roles.id', [Role::ROLE_ADMINISTRATOR,Role::ROLE_TEAM_MANAGER]);
+                $query1->whereIn('roles.id', [Role::ROLE_ADMINISTRATOR_ID,Role::ROLE_TEAM_MANAGER_ID]);
             })->where(function (Builder $query2) use ($phone){
                 return $query2->where('phone', $phone)
                                 ->orWhereHas('employee', function (Builder $query2) use ($phone) {
@@ -92,6 +94,13 @@ class User extends Authenticatable
         }
 
         return $query;
+    }
+
+    public function scopeRoleClient($query)
+    {
+        return $query->whereHas('role', function (Builder $query1) {
+            $query1->where('roles.name', Role::ROLE_CLIENT_NAME);
+        });
     }
 
     /**
@@ -123,10 +132,22 @@ class User extends Authenticatable
     {
         $role = $this->role;
 
-        if ($role && $role->id == Role::ROLE_ADMINISTRATOR) {
+        if ($role && $role->id == Role::ROLE_ADMINISTRATOR_ID) {
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * The roles that belong to the Construction
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function administration_constructions(): BelongsToMany
+    {
+        return $this->belongsToMany(Construction::class, 'obra_firmante', 'firmante_id', 'obra_id')
+                    ->withPivot('id','obra_id','firmante_id')
+                    ->withTimestamps();
     }
 }

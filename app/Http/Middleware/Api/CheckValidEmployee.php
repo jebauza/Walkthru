@@ -3,7 +3,6 @@
 namespace App\Http\Middleware\Api;
 
 use Closure;
-use App\Models\Employee;
 use Illuminate\Http\Request;
 
 class CheckValidEmployee

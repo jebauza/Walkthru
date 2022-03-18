@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
 
         'checkValidEmployee' => \App\Http\Middleware\Api\CheckValidEmployee::class,
         'checkMaintenance' => \App\Http\Middleware\Api\CheckMaintenance::class,
+        'checkValidClient' => \App\Http\Middleware\Api\CheckValidClient::class,
     ];
 }
