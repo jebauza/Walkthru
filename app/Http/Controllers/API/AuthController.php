@@ -16,6 +16,7 @@ use App\Http\Requests\API\LoginRequest;
 use App\Http\Controllers\API\ApiController;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use App\Http\Requests\API\AuthSendSMSRequest;
+use App\Models\Construction;
 
 /**
  * @OA\Tag(
@@ -39,15 +40,7 @@ class AuthController extends ApiController
      *      summary="Send Sms",
      *      description="",
      *
-     *      @OA\RequestBody(
-     *          required=true,
-     *          description="",
-     *          @OA\JsonContent(
-     *              required={"phone"},
-     *              @OA\Property(property="phone", type="string", format="phone", example="636127427"),
-     *              @OA\Property(property="device_uuid", type="string", example="d96da92a-d82e-11eb-b8bc-0242ac130003"),
-     *          ),
-     *      ),
+     *      @OA\RequestBody(ref="#/components/requestBodies/send_sms_request"),
      *
      *      @OA\Response(response=200, description="OK",
      *          @OA\JsonContent(
@@ -58,15 +51,7 @@ class AuthController extends ApiController
      *
      *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
      *
-     *      @OA\Response(response=422, description="Error: Unprocessable Entity",
-     *          @OA\JsonContent(
-     *              @OA\Property(property="success", type="boolean", example=false),
-     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
-     *              @OA\Property(property="errors", description="these are the fields of the request",
-     *                  @OA\Property(property="phone", example={"El campo telefono es obligatorio."}),
-     *              )
-     *          )
-     *      ),
+     *      @OA\Response(response=422, ref="#/components/requestBodies/send_sms_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
      *
@@ -76,8 +61,20 @@ class AuthController extends ApiController
     public function sendSMS(AuthSendSMSRequest $request)
     {
         $user = User::phone($request->phone)->first();
-        $employee = Employee::phone($request->phone)->canMakePart()->first();
-        if (!$employee) {
+        $validPerson = false;
+        $roleName = null;
+
+        if ($request->role_name == Role::ROLE_TEAM_MANAGER_NAME) {
+            $employee = Employee::phone($request->phone)->canMakePart()->first();
+            $validPerson = $employee ? true : false;
+            $roleName = Role::ROLE_TEAM_MANAGER_NAME;
+        } elseif ($request->role_name == Role::ROLE_CLIENT_NAME) {
+            $constructionClient = Construction::phoneClient($request->phone)->first();
+            $validPerson = $constructionClient ? true : false;
+            $roleName = Role::ROLE_CLIENT_NAME;
+        }
+
+        if ($validPerson == false) {
             if (!$user || $user->isAdministrator() == false) {
                 return $this->sendError(__('The phone does not have access to the application.'), null, 403);
             }
@@ -87,6 +84,7 @@ class AuthController extends ApiController
             DB::beginTransaction();
 
             $new_sms_access = new AccessSMS();
+            $new_sms_access->role_name = $roleName;
             $new_sms_access->phone = $request->phone;
             $new_sms_access->device_uuid = $request->device_uuid ?? null;
             $new_sms_access->code = (string) mt_rand(100000, 999999);
@@ -141,16 +139,7 @@ class AuthController extends ApiController
      *
      *      @OA\Response(response=403, ref="#/components/requestBodies/response_403"),
      *
-     *      @OA\Response(response=422, description="Error: Unprocessable Entity",
-     *          @OA\JsonContent(
-     *              @OA\Property(property="success", type="boolean", example=false),
-     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
-     *              @OA\Property(property="errors",
-     *                  @OA\Property(property="phone", example={"El campo teléfono es obligatorio."}),
-     *                  @OA\Property(property="code", example={"El campo código es obligatorio."}),
-     *              )
-     *          )
-     *      ),
+     *      @OA\Response(response=422, ref="#/components/requestBodies/login_response_422"),
      *
      *      @OA\Response(response=500, ref="#/components/requestBodies/response_500"),
      *
@@ -165,9 +154,20 @@ class AuthController extends ApiController
         }
 
         $user = User::phone($request->phone)->first();
-        $employee = Employee::phone($request->phone)->canMakePart()->first();
+        $role = $access_sms->role();
+        $validPerson = false;
 
-        if (!$employee) {
+        if ($role) {
+            if ($role->name == Role::ROLE_TEAM_MANAGER_NAME) {
+                $employee = Employee::phone($request->phone)->canMakePart()->first();
+                $validPerson = $employee ? true : false;
+            } elseif ($role->name == Role::ROLE_CLIENT_NAME) {
+                $constructionClient = Construction::phoneClient($request->phone)->first();
+                $validPerson = $constructionClient ? true : false;
+            }
+        }
+
+        if ($validPerson == false) {
             if (!$user || $user->isAdministrator() == false) {
                 return $this->sendError(__('The phone does not have access to the application.'), null, 403);
             }
@@ -176,22 +176,39 @@ class AuthController extends ApiController
         try {
             DB::beginTransaction();
 
-            if ($employee) {
+            if (!empty($employee)) {
                 $user = $employee->user;
                 if(!$user)
                 {
                     $user = new User();
                     $user->trabajador_id = $employee->getKey();
-                    $user->role_id = Role::ROLE_TEAM_MANAGER;
+                    $user->role_id = Role::ROLE_TEAM_MANAGER_ID;
                 }
 
                 $user->name = $employee->fullName;
                 $user->password = Hash::make($request->phone);
                 $user->phone = $access_sms->phone;
+                $user->role_id = Role::ROLE_TEAM_MANAGER_ID;
+            } elseif (!empty($constructionClient)) {
+                $user = $constructionClient->getUsers()->where('phone', $access_sms->phone)->first();
+                if(!$user)
+                {
+                    $user = new User();
+                    $user->trabajador_id = null;
+                    $user->role_id = Role::ROLE_CLIENT_ID;
+                }
+
+                $user->name = $access_sms->phone;
+                $user->password = Hash::make($request->phone);
+                $user->phone = $access_sms->phone;
+                $user->role_id = Role::ROLE_CLIENT_ID;
             }
 
             if($user->save())
             {
+                if (!empty($constructionClient)) {
+                    $user->administration_constructions()->save($constructionClient);
+                }
                 $access_sms->fill(['used'=>true])->save();
                 Auth::loginUsingId($user->id);
                 $user->tokens()->delete();
@@ -297,7 +314,7 @@ class AuthController extends ApiController
                 {
                     $user = new User();
                     $user->trabajador_id = $employee->getKey();
-                    $user->role_id = Role::ROLE_TEAM_MANAGER;
+                    $user->role_id = Role::ROLE_TEAM_MANAGER_ID;
                 }
 
                 $user->name = $employee->fullName;

@@ -28,36 +28,46 @@ Route::name('api.')->middleware(['checkMaintenance'])->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->name('login');
         Route::post('/login-test', [AuthController::class, 'loginTest'])->name('loginTest');
 
-        Route::middleware(['auth:sanctum','checkValidEmployee'])->group(function () {
+        Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('/user', [AuthController::class, 'userAuth'])->name('user');
             Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
         });
     });
 
-    Route::middleware(['auth:sanctum','checkValidEmployee'])->group( function () {
+    Route::middleware(['auth:sanctum'])->group( function () {
 
-        Route::prefix('constructions')->name('constructions.')->group(function () {
-            Route::get('/', [ConstructionController::class, 'index'])->name('index');
-            Route::get('/{constructionId}/last-part', [ConstructionController::class, 'lastPart'])->name('last-part');
-        });
+        Route::middleware(['checkValidEmployee'])->group(function () {
+            Route::prefix('constructions')->name('constructions.')->group(function () {
+                Route::get('/', [ConstructionController::class, 'index'])->name('index');
+                Route::get('/{constructionId}/last-part', [ConstructionController::class, 'lastPart'])->name('last-part');
+            });
 
-        Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+            Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
 
-        Route::prefix('partes')->name('partes.')->group(function () {
-            Route::get('/paginate', [ParteController::class, 'paginate'])->name('paginate');
-            Route::get('/{partId}/show', [ParteController::class, 'show'])->name('show');
-            Route::get('/send-email/full', [ParteController::class, 'sendEmailFull'])->name('send-email.full');
+            Route::prefix('partes')->name('partes.')->group(function () {
+                Route::get('/paginate', [ParteController::class, 'paginate'])->name('paginate');
+                Route::get('/{partId}/show', [ParteController::class, 'show'])->name('show');
+                Route::get('/send-email/full', [ParteController::class, 'sendEmailFull'])->name('send-email.full');
 
-            Route::prefix('temporary')->name('temporary.')->group(function () {
-                Route::post('/store', [TempParteController::class, 'store'])->name('store');
-                Route::post('/{tpartId}/update', [TempParteController::class, 'update'])->name('update');
-                Route::get('/{tpartId}/delete', [TempParteController::class, 'destroy'])->name('destroy');
-                Route::get('/{tpartId}/show', [TempParteController::class, 'show'])->name('show');
+                Route::prefix('temporary')->name('temporary.')->group(function () {
+                    Route::post('/store', [TempParteController::class, 'store'])->name('store');
+                    Route::post('/{tpartId}/update', [TempParteController::class, 'update'])->name('update');
+                    Route::get('/{tpartId}/delete', [TempParteController::class, 'destroy'])->name('destroy');
+                    Route::get('/{tpartId}/show', [TempParteController::class, 'show'])->name('show');
+                });
+            });
+
+            Route::prefix('send-email')->name('send-email.')->group(function () {
+                Route::post('/parts/full', [SendEmailController::class, 'partsFull'])->name('partsFull');
             });
         });
 
-        Route::prefix('send-email')->name('send-email.')->group(function () {
-            Route::post('/parts/full', [SendEmailController::class, 'partsFull'])->name('partsFull');
+        Route::middleware(['checkValidClient'])->group(function () {
+            Route::get('/client/test', function () {
+                return 'Hello World';
+            });
         });
+
+
     });
 });

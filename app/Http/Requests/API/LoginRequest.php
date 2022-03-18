@@ -38,6 +38,17 @@ class LoginRequest extends FormRequest
      *          )
      *      ),
      * )
+     *
+     * @OA\RequestBody(request="login_response_422", description="Error: Unprocessable Entity",
+     *      @OA\JsonContent(
+     *          @OA\Property(property="success", type="boolean", example=false),
+     *          @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
+     *          @OA\Property(property="errors",
+     *              @OA\Property(property="phone", example={"El campo teléfono es obligatorio."}),
+     *              @OA\Property(property="code", example={"El campo código es obligatorio."}),
+     *          )
+     *      )
+     * )
      */
     public function rules()
     {

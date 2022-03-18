@@ -12,6 +12,11 @@ return [
             'name' => 'team_manager',
             'display_name' => 'Jefe de obra',
         ],
+        [
+            'id' => 3,
+            'name' => 'client',
+            'display_name' => 'Cliente',
+        ],
     ],
 
     'users' => [

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Propaganistas\LaravelPhone\PhoneNumber;
@@ -39,7 +40,21 @@ class AccessSMS extends Model
                     ->where('used', false);
     }
 
+    /**
+     * Get user
+     *
+     * @return User
+     */
     public function user() {
         return User::where('phone', $this->phone)->first();
+    }
+
+    /**
+     * Get role
+     *
+     * @return Role
+     */
+    public function role() {
+        return Role::where('name', $this->role_name)->first();
     }
 }
