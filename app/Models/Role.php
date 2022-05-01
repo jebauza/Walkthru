@@ -12,8 +12,14 @@ class Role extends Model
 
     protected $table = 'roles';
 
-    const ROLE_ADMINISTRATOR = 1;
-    const ROLE_TEAM_MANAGER = 2;
+    const ROLE_ADMINISTRATOR_ID = 1;
+    const ROLE_TEAM_MANAGER_ID = 2;
+    const ROLE_CLIENT_ID = 3;
+    const ROLE_ADMINISTRATOR_NAME = 'administrator';
+    const ROLE_TEAM_MANAGER_NAME = 'team_manager';
+    const ROLE_CLIENT_NAME = 'client';
+
+    protected $fillable = ['display_name'];
 
     /**
      * Get all of the users for the Role

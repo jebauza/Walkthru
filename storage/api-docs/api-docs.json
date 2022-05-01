@@ -46,29 +46,7 @@
                 "description": "",
                 "operationId": "/auth/send-sms",
                 "requestBody": {
-                    "description": "",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "phone"
-                                ],
-                                "properties": {
-                                    "phone": {
-                                        "type": "string",
-                                        "format": "phone",
-                                        "example": "636127427"
-                                    },
-                                    "device_uuid": {
-                                        "type": "string",
-                                        "example": "d96da92a-d82e-11eb-b8bc-0242ac130003"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
+                    "$ref": "#/components/requestBodies/send_sms_request"
                 },
                 "responses": {
                     "200": {
@@ -94,34 +72,7 @@
                         "$ref": "#/components/requestBodies/response_403"
                     },
                     "422": {
-                        "description": "Error: Unprocessable Entity",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": false
-                                        },
-                                        "message": {
-                                            "example": "Los datos proporcionados no son válidos."
-                                        },
-                                        "errors": {
-                                            "description": "these are the fields of the request",
-                                            "properties": {
-                                                "phone": {
-                                                    "example": [
-                                                        "El campo telefono es obligatorio."
-                                                    ]
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/requestBodies/send_sms_response_422"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
@@ -182,38 +133,7 @@
                         "$ref": "#/components/requestBodies/response_403"
                     },
                     "422": {
-                        "description": "Error: Unprocessable Entity",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": false
-                                        },
-                                        "message": {
-                                            "example": "Los datos proporcionados no son válidos."
-                                        },
-                                        "errors": {
-                                            "properties": {
-                                                "phone": {
-                                                    "example": [
-                                                        "El campo teléfono es obligatorio."
-                                                    ]
-                                                },
-                                                "code": {
-                                                    "example": [
-                                                        "El campo código es obligatorio."
-                                                    ]
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/requestBodies/login_response_422"
                     },
                     "500": {
                         "$ref": "#/components/requestBodies/response_500"
@@ -1255,6 +1175,10 @@
                     "phone": {
                         "type": "string",
                         "example": "+622587412"
+                    },
+                    "role": {
+                        "type": "string",
+                        "example": "client"
                     }
                 },
                 "type": "object"
@@ -1454,6 +1378,78 @@
                     }
                 }
             },
+            "send_sms_request": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "role_name",
+                                "phone"
+                            ],
+                            "properties": {
+                                "role_name": {
+                                    "title": "required|string|in:team_manager,client",
+                                    "type": "string",
+                                    "example": "team_manager"
+                                },
+                                "phone": {
+                                    "title": "required|string|phone:ES,mobile",
+                                    "type": "string",
+                                    "format": "phone",
+                                    "example": "636127427"
+                                },
+                                "device_uuid": {
+                                    "title": "nullable|string|max:255",
+                                    "type": "string",
+                                    "example": "d96da92a-d82e-11eb-b8bc-0242ac130003"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "send_sms_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "description": "these are the fields of the request",
+                                    "properties": {
+                                        "role_name": {
+                                            "example": [
+                                                "El campo role_name es inválido."
+                                            ]
+                                        },
+                                        "phone": {
+                                            "example": [
+                                                "El campo teléfono es obligatorio."
+                                            ]
+                                        },
+                                        "device_uuid": {
+                                            "example": [
+                                                "device_uuid no debe ser mayor que 255 caracteres."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
             "login_request": {
                 "required": true,
                 "content": {
@@ -1494,6 +1490,40 @@
                                     "title": "required|string|min:6|max:6",
                                     "type": "string",
                                     "example": "452781"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "login_response_422": {
+                "description": "Error: Unprocessable Entity",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "success": {
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "message": {
+                                    "example": "Los datos proporcionados no son válidos."
+                                },
+                                "errors": {
+                                    "properties": {
+                                        "phone": {
+                                            "example": [
+                                                "El campo teléfono es obligatorio."
+                                            ]
+                                        },
+                                        "code": {
+                                            "example": [
+                                                "El campo código es obligatorio."
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             },
                             "type": "object"

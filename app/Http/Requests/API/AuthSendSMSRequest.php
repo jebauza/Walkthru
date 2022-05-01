@@ -26,9 +26,32 @@ class AuthSendSMSRequest extends FormRequest
      *
      * @return array
      */
+    /**
+     * @OA\RequestBody(required=true, request="send_sms_request",
+     *      @OA\JsonContent(
+     *          required={"role_name", "phone"},
+     *          @OA\Property(property="role_name", type="string", example="team_manager", title="required|string|in:team_manager,client"),
+     *          @OA\Property(property="phone", type="string", format="phone", example="636127427", title="required|string|phone:ES,mobile"),
+     *          @OA\Property(property="device_uuid", type="string", example="d96da92a-d82e-11eb-b8bc-0242ac130003", title="nullable|string|max:255"),
+     *      ),
+     * ),
+     *
+     * @OA\RequestBody(request="send_sms_response_422", description="Error: Unprocessable Entity",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=false),
+     *              @OA\Property(property="message", example="Los datos proporcionados no son válidos."),
+     *              @OA\Property(property="errors", description="these are the fields of the request",
+     *                  @OA\Property(property="role_name", example={"El campo role_name es inválido."}),
+     *                  @OA\Property(property="phone", example={"El campo teléfono es obligatorio."}),
+     *                  @OA\Property(property="device_uuid", example={"device_uuid no debe ser mayor que 255 caracteres."}),
+     *              )
+     *          )
+     * )
+     */
     public function rules()
     {
         return [
+            'role_name' => 'required|string|in:team_manager,client',
             'phone' => 'required|string|phone:ES,mobile',
             'device_uuid' => 'nullable|string|max:255'
         ];
